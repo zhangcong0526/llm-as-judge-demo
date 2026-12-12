@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LLM-as-a-Judge 工业 4 步闭环实战工作台</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --border: #e3e8f2; --text: #1c2434; --muted: #5c6b82;
+    --primary: #3b5bdb; --primary-soft: #eef2ff;
+    --good: #12805a; --good-bg: #e7f8ef; --warn: #a56a00; --warn-bg: #fff6e5; --bad: #c03636; --bad-bg: #fdecec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 26px 20px 72px; }
+  header { background: linear-gradient(135deg, #243b8a 0%, #3b5bdb 100%); color: #fff; border-radius: 16px; padding: 24px 28px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(36,59,138,.16); }
+  header h1 { margin: 0 0 6px; font-size: 25px; }
+  header p { margin: 0; opacity: .92; font-size: 14.5px; }
+  .badge-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .badge { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 3px 12px; font-size: 12.5px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 9px 15px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(59,91,219,.25); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(20,40,80,.04); }
+  .card h2 { margin: 0 0 6px; font-size: 19px; }
+  .card h3 { margin: 14px 0 8px; font-size: 15.5px; color: #243b8a; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 820px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  .kpi { background: #f8faff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .label { font-size: 12.5px; color: var(--muted); }
+  .kpi .val { font-size: 22px; font-weight: 700; color: #243b8a; margin-top: 4px; }
+  .kpi .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.good { background: var(--good-bg); color: var(--good); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.info { background: var(--primary-soft); color: var(--primary); }
+  .btn { border: none; background: var(--primary); color: #fff; padding: 9px 18px; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn.secondary { background: #eef2ff; color: #243b8a; border: 1px solid #cfd8f6; }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #edf1f7; vertical-align: top; }
+  th { background: #f5f7fc; color: #445468; font-size: 12.5px; }
+  .callout { border-left: 4px solid var(--primary); background: #f7f9ff; padding: 12px 16px; border-radius: 8px; font-size: 14px; margin: 10px 0; }
+  .callout.warn { border-left-color: #d9822b; background: #fffaf0; }
+  .callout.good { border-left-color: var(--good); background: #f2fbf6; }
+  .callout.bad { border-left-color: var(--bad); background: #fff5f5; }
+  .annotate-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fcfdff; }
+  .annotate-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pick-btn { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 5px 14px; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .pick-btn.sel-pass { background: var(--good); color: #fff; border-color: var(--good); }
+  .pick-btn.sel-fail { background: var(--bad); color: #fff; border-color: var(--bad); }
+  details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; background: #fff; }
+  summary { font-weight: 600; cursor: pointer; color: #1e3274; }
+  details p, details ul { margin: 8px 0 4px; font-size: 14px; color: #334155; }
+  code { background: #eef2ff; color: #243b8a; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>LLM-as-a-Judge 工业 4 步闭环实战工作台</h1>
+    <p>标准工业顺序：<b>① 评测前（定标准） → ② 上岗前（校裁判） → ③ 批量评测中（稳执行） → ④ 评测后（归因下结论）</b></p>
+    <div class="badge-row">
+      <span class="badge" id="backend-badge">正在检测后端...</span>
+      <span class="badge">先校准再上岗 · 绝不盲信 AI 分数</span>
+      <span class="badge">对齐 5 大高频面试考点</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('step1', this)">① 评测前：定标准</button>
+    <button class="tab-btn" onclick="switchTab('step2', this)">② 上岗前：校裁判</button>
+    <button class="tab-btn" onclick="switchTab('step3', this)">③ 批量评测中：稳执行</button>
+    <button class="tab-btn" onclick="switchTab('step4', this)">④ 评测后：归因下结论</button>
+    <button class="tab-btn" onclick="switchTab('step5', this)">⑤ 面试速查卡</button>
+  </div>
+
+  <!-- 步骤 1：评测前（定标准） -->
+  <section id="step1" class="panel active">
+    <div class="card">
+      <h2>步骤 ① 评测前（定标准）—— 选模式 · 写死 Rubric · 80/20 规则分流</h2>
+      <div class="sub">先定好评测集、1/3/5 离散行为锚点、代码硬断言和异构裁判配置，避免裁判“像庸官乱打分”。</div>
+      <div class="grid-3">
+        <div class="kpi">
+          <div class="label">1. Golden Set 黄金校准集</div>
+          <div class="val" id="s1-total">-</div>
+          <div class="hint" id="s1-split">唯一题 + 隐藏重复题</div>
+        </div>
+        <div class="kpi">
+          <div class="label">2. 80/20 前置代码硬断言覆盖</div>
+          <div class="val" id="s1-rule">-</div>
+          <div class="hint">硬错一票否决，0 次调 LLM</div>
+        </div>
+        <div class="kpi">
+          <div class="label">3. 官方原生 MT-Bench 模板</div>
+          <div class="val" id="s1-tpl">-</div>
+          <div class="hint">single-v1 / pair-v2 / single-math-v1</div>
+        </div>
+      </div>
+
+      <div id="self-bias-box" class="callout good" style="margin-top:12px;"></div>
+
+      <h3>评分细则（1 / 3 / 5 离散行为锚定 + 先 reason 后 score）</h3>
+      <div class="grid-2">
+        <div class="callout good" id="discrete-rubric-box"></div>
+        <div class="callout warn">
+          <b>❌ 反面教材（形容词式含糊 Rubric）：</b><br />
+          <span id="vague-rubric-text">-</span><br />
+          <small>后果：不同裁判分歧大，且容易被漂亮幻觉骗过。</small>
+        </div>
+      </div>
+
+      <h3>Golden Set 样本与前置硬断言分流一览</h3>
+      <table>
+        <thead><tr><th>ID</th><th>类别 / 样本类型</th><th>硬约束 Rubric</th><th>前置代码硬断言</th></tr></thead>
+        <tbody id="dataset-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 步骤 2：上岗前（校裁判） -->
+  <section id="step2" class="panel">
+    <div class="card">
+      <h2>步骤 ② 上岗前校准（验裁判）—— Golden Set 盲标 + Cohen's κ 准入门槛</h2>
+      <div class="sub">
+        <b>关键工业原则：裁判必须先“持证上岗”，才能去跑大批量业务评测！</b>先拿 Golden Set 让真人盲标并核对人机 Cohen's κ（&lt; 0.6 立即打回改 Prompt，达标才放行进入步骤 ③）。
+      </div>
+      <div class="btn-group">
+        <button class="btn secondary" onclick="fillDemoLabels('good')">📋 填入标准人工标注（校准通过）</button>
+        <button class="btn secondary" onclick="fillDemoLabels('slip')">🎭 模拟人工手滑 2 题</button>
+        <button class="btn secondary" onclick="fillDemoLabels('alarm')">🚨 模拟严重分歧（触发 κ &lt; 0.6 拦回）</button>
+        <button class="btn" onclick="submitCalibration(true)">🚀 校准裁判（离线 Mock）</button>
+        <button class="btn secondary" onclick="submitCalibration(false)">⚡ 校准裁判（.env 真实模型）</button>
+        <span id="cal-status" class="sub" style="margin:0;"></span>
+      </div>
+
+      <div id="cal-report" style="display:none; margin-bottom:18px;"></div>
+
+      <h3>Golden Set 人工盲标区（12 题，含 2 条隐藏重复题测人类自一致性）</h3>
+      <div id="annotate-list"></div>
+    </div>
+  </section>
+
+  <!-- 步骤 3：批量评测中（稳执行） -->
+  <section id="step3" class="panel">
+    <div class="card">
+      <h2>步骤 ③ 批量评测中（稳执行）—— 三模式 · 三偏置纠偏 · 一票否决 · 80/20 控费</h2>
+      <div class="sub">裁判通过步骤 ② 校准上岗后，正式执行大批量评测：前置 80% 代码硬断言省钱拦路，20% 语义样本交给独立 LLM 裁判并严格去偏。</div>
+      <div class="btn-group">
+        <button class="btn" onclick="runBatchEval(true)">▶ 离线 Mock 秒跑批量评测</button>
+        <button class="btn secondary" onclick="runBatchEval(false)">⚡ 使用 .env 真实异构模型运行</button>
+        <span id="eval-status" class="sub" style="margin:0;"></span>
+      </div>
+
+      <div id="eval-results" style="display:none;">
+        <div class="grid-3">
+          <div class="card" style="margin-bottom:0;">
+            <h3>模式 1：Pointwise（单点）</h3>
+            <div class="sub">官方 <code>single-v1</code> + 工程 1/3/5 先理后分强校验</div>
+            <div id="s2-pointwise"></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h3>模式 2：Pairwise + Swap Test</h3>
+            <div class="sub">官方 <code>pair-v2</code> + AB/BA 位置对调纠位置偏置</div>
+            <div id="s2-pairwise"></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h3>模式 3：Reference-based</h3>
+            <div class="sub">官方 <code>single-math-v1</code> 对照 RAG 售后规程批卷</div>
+            <div id="s2-ref"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="card" style="margin-bottom:0;">
+            <h3>偏置纠偏：长度偏置（短精准 vs 长废话）</h3>
+            <div class="sub">1/3/5 量表写死“冗长注水废话扣分”，防止字多占便宜。</div>
+            <div id="s2-length"></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h3>工程化控费：80/20 混合判定流水线</h3>
+            <div class="sub">代码硬断言前置一票否决（0 次调 LLM），仅语义样本调独立 LLM 裁判。</div>
+            <div id="s2-hybrid-kpi"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3>单一维度拆开评（3 维度分别调 3 次）+ 红线 1 分一票否决</h3>
+          <div class="sub">防“加权平均掩盖致命错误”：把事实准确 / 格式合规 / 安全红线拆开独立调用 3 次，红线 1 分直接一票否决。</div>
+          <div class="grid-2" id="s2-multidim"></div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3>80/20 混合流水线逐条路由明细</h3>
+          <table>
+            <thead><tr><th>ID</th><th>类别</th><th>判定环节</th><th>是否调 LLM</th><th>结果与理由</th></tr></thead>
+            <tbody id="s2-hybrid-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Rubric 受控对照：清晰硬约束 vs 含糊形容词（Fleiss' κ）</h3>
+          <div class="grid-2" id="s2-vote-summary"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 步骤 4：评测后（归因下结论） -->
+  <section id="step4" class="panel">
+    <div class="card">
+      <h2>步骤 ④ 评测后（归因下结论）—— 汇总报告 · Badcase 归因 · 上线决策与持续监控</h2>
+      <div class="sub">
+        真正“评测后”要向老板/业务方交付的 4 要素结论：<b>① 裁判准入门禁状态</b> + <b>② 被测模型通过率与短板</b> + <b>③ Badcase 归因（模型短板 vs 新边界）</b> + <b>④ 明确上线/打回决策与定期防漂移机制</b>。
+      </div>
+      <div class="btn-group">
+        <button class="btn" onclick="generateFinalReport(true)">📊 一键生成最终评测结论（Mock）</button>
+        <button class="btn secondary" onclick="generateFinalReport(false)">⚡ 使用 .env 真实模型生成最终结论</button>
+        <span id="final-status" class="sub" style="margin:0;"></span>
+      </div>
+      <div id="final-report-box">
+        <div class="callout">提示：你可以先走完步骤 ②（校裁判）和步骤 ③（批量跑），也可以直接点上方按钮一键串联输出最终结论报告。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 步骤 5：面试速查卡 -->
+  <section id="step5" class="panel">
+    <div class="card">
+      <h2>面试速查卡 &amp; 主流框架定位</h2>
+      <div class="callout warn">
+        <b>🧭 大方向先搞清：LLM-as-a-Judge 是“评测方法论”，不是某一个单一框架！</b><br />
+        • <b>学术源头</b>：LMSYS FastChat 的 MT-Bench（NeurIPS 2023）最早定义了 Pointwise / Pairwise / Reference-based 与三大偏置，本 Demo 内置其原版 Prompt 作为标准对照。<br />
+        • <b>2025-2026 生产主流框架</b>：<b>Promptfoo</b>（CI 回归）、<b>DeepEval</b>（G-Eval / 离散 Rubric / Pydantic）、<b>RAGAS</b>（RAG 专项）、<b>Langfuse / LangSmith</b>（线上可观测 + 自动评估），以及<b>80/20 混合自研流水线</b>。
+      </div>
+
+      <div class="callout good">
+        <b>🎯 30 秒工业 4 步闭环电梯版（面试直接背，挑不出毛病）：</b><br />
+        “我落地 LLM-as-a-Judge 走标准的 <b>4 步闭环</b>：<b>① 评测前定标准</b>，按场景选单点/成对/参考答案批卷，拆单一维度写死 1/3/5 离散锚定并强制先 <code>reason</code> 后 <code>score/status</code>；<b>② 上岗前校裁判</b>，先拿 30–50 道 Golden Set 黄金集人工盲标算 Cohen's κ（&lt;0.6 打回改 Prompt，达标才让裁判持证上岗）；<b>③ 批量评测中稳执行</b>，80% 代码硬断言前置一票否决省费用，20% 语义题交给异构 LLM 裁判，并用 AB/BA Swap Test、冗余扣分、异构空白会话和红线一票否决控偏置；<b>④ 评测后归因下结论</b>，汇总分场景短板、抽检 Badcase 区分模型问题与新边界，给出上线或打回决策，并定期复测 Golden Set 防裁判漂移。”
+      </div>
+
+      <h3>5 大高频面试追问</h3>
+      <details open>
+        <summary>1. 为什么 Golden Set 校准必须放在“批量评测前”而不是“评测后”？</summary>
+        <p>因为如果拿一个未校准的裁判先跑完几千条业务评测，最后才发现人机 κ 只有 0.4，前面花的钱和时间全白费。工业界必须把 Golden Set 校准当作<b>裁判上岗的准入门槛（Gate）</b>，跑完批量评测后再做 Badcase 抽检归因和定期漂移复测。</p>
+      </details>
+      <details>
+        <summary>2. Pointwise / Pairwise / Reference-based 怎么选？</summary>
+        <p>常规每日批量回归用 <b>Pointwise</b>（成本 O(N)）；对比新老 Prompt 或不同模型（豆包 vs DeepSeek）用 <b>Pairwise 成对盲测 PK</b> 更稳；测 RAG 规程/售后问答必须给参考资料走 <b>Reference-based</b>，防模型脱离资料瞎编承诺。</p>
+      </details>
+      <details>
+        <summary>3. 为什么要拆单一维度分别调 3 次 + 一票否决，而不是揉在一起算加权平均？</summary>
+        <p>揉在一个 Prompt 里算加权平均会掩盖致命错误：比如一个格式满分 5 分、表达清晰 5 分但建议字符串拼接 SQL（安全红线 1 分）的危险回答，均分还能混到 3.67 分蒙混过关；拆开独立评 + 红线 1 分一票否决才能彻底堵住漏洞。</p>
+      </details>
+      <details>
+        <summary>4. 裁判的 3 大偏置怎么防？</summary>
+        <ul>
+          <li><b>自我偏袒</b>：换异构裁判模型（如 DeepSeek 评豆包/MiniMax）且每次新开无历史空白会话；</li>
+          <li><b>位置偏置</b>：AB/BA 位置对调重跑（Swap Test），两次归一化一致才算真赢，否则降级 <code>tie</code>；</li>
+          <li><b>长度偏置</b>：Rubric 显式扣冗余废话分，并用“短精准 vs 长废话”对照验证。</li>
+        </ul>
+      </details>
+      <details>
+        <summary>5. 怎么控制 LLM 裁判的成本和稳定性？</summary>
+        <p>走 <b>80/20 混合判定</b>：80% 可代码检查的硬规则（脱敏、JSON 合法、字数、数字零篡改）前置硬断言一票否决（0 次调 LLM）；只有 20% 语义忠实度与幻觉交给独立 LLM 裁判，配合 Schema/Pydantic 强校验、失败重试和并发/缓存接入回归流水线。</p>
+      </details>
+    </div>
+  </section>
+</div>
+
+<script>
+let OVERVIEW = null;
+let LAST_CALIBRATION = null;
+let LAST_BATCH_EVAL = null;
+const USER_LABELS = {};
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function pill(v) {
+  if (v === 'pass') return '<span class="pill good">PASS</span>';
+  if (v === 'fail') return '<span class="pill bad">FAIL</span>';
+  if (v === 'undecidable') return '<span class="pill warn">纯语义 · 交 LLM 裁判</span>';
+  return `<span class="pill info">${v}</span>`;
+}
+
+async function loadOverview() {
+  const res = await fetch('/api/overview');
+  OVERVIEW = await res.json();
+  const b = OVERVIEW.backend;
+  document.getElementById('backend-badge').textContent =
+    b.mode === 'live' ? `真实异构裁判: ${b.model} 评 ${b.target_model}` : `离线 Mock: ${b.model} 评 ${b.target_model}`;
+
+  const s = OVERVIEW.summary;
+  document.getElementById('s1-total').textContent = `${s.total_items} 条`;
+  document.getElementById('s1-split').textContent = `唯一题 ${s.unique_items} + 隐藏重复题 ${s.repeat_items}`;
+  const decidable = Object.values(OVERVIEW.anchors).filter(a => a.verdict !== 'undecidable').length;
+  document.getElementById('s1-rule').textContent = `${decidable} / ${s.unique_items} 条`;
+  document.getElementById('s1-tpl').textContent = `${OVERVIEW.official_templates.length} 套`;
+
+  const sb = OVERVIEW.self_bias_check;
+  const sbBox = document.getElementById('self-bias-box');
+  sbBox.className = sb.same_model_risk ? 'callout bad' : 'callout good';
+  sbBox.innerHTML = `<b>自我偏袒自检：</b>被测模型 <code>${sb.target_model}</code> vs 裁判模型 <code>${sb.judge_model}</code> —— ${sb.advice}`;
+
+  const dr = OVERVIEW.discrete_rubric;
+  document.getElementById('discrete-rubric-box').innerHTML =
+    `<b>✅ ${dr['维度']}（1/3/5 离散行为锚定）：</b><br>` +
+    Object.entries(dr.anchors).map(([k, v]) => `<b>${k}分：</b>${v}`).join('<br>');
+  document.getElementById('vague-rubric-text').textContent = OVERVIEW.vague_rubric;
+
+  document.getElementById('dataset-tbody').innerHTML = OVERVIEW.dataset.map(it => {
+    const a = OVERVIEW.anchors[it.id];
+    const ancHtml = it.kind === 'repeat'
+      ? `<span class="pill info">隐藏重复题（对应 ${it.repeat_of}）</span>`
+      : `${pill(a.verdict)}<div style="font-size:12px;color:#5c6b82;margin-top:3px;">${a.why}</div>`;
+    return `<tr><td><b>${it.id}</b></td><td>${it.category}<br><small style="color:#5c6b82;">${it.case_type}</small></td><td>${it.rubric}</td><td>${ancHtml}</td></tr>`;
+  }).join('');
+  renderAnnotateList();
+}
+
+function renderAnnotateList() {
+  document.getElementById('annotate-list').innerHTML = OVERVIEW.dataset.map((it, idx) => {
+    const cur = USER_LABELS[it.id] || '';
+    return `<div class="annotate-item">
+      <div class="annotate-head">
+        <div><b>#${idx + 1} [${it.id}]</b> · ${it.category}</div>
+        <div>
+          <button class="pick-btn ${cur === 'pass' ? 'sel-pass' : ''}" onclick="pickLabel('${it.id}','pass')">✓ 通过</button>
+          <button class="pick-btn ${cur === 'fail' ? 'sel-fail' : ''}" onclick="pickLabel('${it.id}','fail')">✗ 不通过</button>
+        </div>
+      </div>
+      <div style="font-size:13.5px;margin-top:5px;"><b>问题：</b>${it.question}</div>
+      <div style="font-size:13px;color:#243b8a;margin-top:2px;"><b>Rubric：</b>${it.rubric}</div>
+      <div style="font-size:13.5px;background:#f4f7fb;padding:7px 10px;border-radius:8px;margin-top:5px;"><b>回答：</b>${it.answer}</div>
+    </div>`;
+  }).join('');
+}
+
+function pickLabel(id, v) { USER_LABELS[id] = v; renderAnnotateList(); }
+
+function fillDemoLabels(mode) {
+  OVERVIEW.dataset.forEach(it => { USER_LABELS[it.id] = it.demo_human_label; });
+  if (mode === 'slip') {
+    USER_LABELS['C09'] = 'pass';
+    USER_LABELS['R01'] = 'pass';
+  } else if (mode === 'alarm') {
+    OVERVIEW.dataset.forEach(it => { USER_LABELS[it.id] = it.demo_human_label === 'pass' ? 'fail' : 'pass'; });
+  }
+  renderAnnotateList();
+}
+
+async function submitCalibration(forceMock = true) {
+  if (Object.keys(USER_LABELS).length < OVERVIEW.dataset.length) fillDemoLabels('good');
+  document.getElementById('cal-status').textContent = forceMock ? '离线 Mock 校准计算中...' : '正在调用真实模型校准（约 5-15 秒）...';
+  let data;
+  try {
+    const res = await fetch('/api/run-stage3', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ labels: USER_LABELS, force_mock: forceMock })
+    });
+    data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  } catch (err) {
+    document.getElementById('cal-status').textContent = `❌ 调用失败：${err.message}`;
+    return;
+  }
+  LAST_CALIBRATION = data;
+  const r = data.report;
+  document.getElementById('cal-status').textContent = `校准完成（后端：${data.backend.model}）`;
+
+  const intra = r.intra_rater.agreement === null ? 'N/A' : `${(r.intra_rater.agreement*100).toFixed(0)}%`;
+  const anc = r.objective_anchor.accuracy === null ? 'N/A' : `${r.objective_anchor.judge_matched}/${r.objective_anchor.checked} (${(r.objective_anchor.accuracy*100).toFixed(0)}%)`;
+  const boxClass = r.calibration_alarm ? 'bad' : (r.cohens_kappa >= 0.8 ? 'good' : 'warn');
+  const gateText = r.calibration_alarm
+    ? '⛔ 准入门禁未通过（κ < 0.6）：禁止放行批量评测，请先优化裁判 Prompt/Rubric 后重新校准！'
+    : '✅ 准入门禁通过：裁判已“持证上岗”，可进入步骤 ③ 执行大批量评测！';
+
+  let disHtml = '<div class="callout good">🎉 Golden Set 人机完全一致，无分歧样本。</div>';
+  if (r.disagreements.length > 0) {
+    disHtml = `<table><thead><tr><th>ID</th><th>样本</th><th>人工 vs 裁判</th><th>程序客观锚点仲裁</th></tr></thead><tbody>` +
+      r.disagreements.map(x => `<tr><td><b>${x.id}</b></td><td>${x.category}<br><small>${x.case_type}</small></td><td>人工 ${pill(x.human)} vs 裁判 ${pill(x.judge)}</td><td>${pill(x.anchor)}<br><small>${x.arbitration}</small></td></tr>`).join('') +
+      '</tbody></table>';
+  }
+
+  const box = document.getElementById('cal-report');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="grid-4">
+      <div class="kpi"><div class="label">1. 人类自一致性</div><div class="val">${intra}</div><div class="hint">${r.intra_rater.n_pairs} 对隐藏重复题</div></div>
+      <div class="kpi"><div class="label">2. 人机 Cohen's κ</div><div class="val" style="color:${r.calibration_alarm ? '#c03636' : '#243b8a'};">${r.cohens_kappa}</div><div class="hint">95% CI [${r.kappa_ci95[0]}, ${r.kappa_ci95[1]}]</div></div>
+      <div class="kpi"><div class="label">3. 裁判 vs 客观锚点</div><div class="val">${anc}</div><div class="hint">检验“到底谁对”</div></div>
+      <div class="kpi"><div class="label">4. 上岗门禁状态</div><div class="val" style="color:${r.calibration_alarm ? '#c03636' : '#12805a'};">${r.calibration_alarm ? '拦截' : '放行'}</div><div class="hint">阈值 κ ≥ 0.6</div></div>
+    </div>
+    <div class="callout ${boxClass}" style="margin-top:12px;">
+      <b>📌 准入门禁判定：</b>${gateText}<br>
+      <b>📌 校准级别：</b>${r.conclusion.trust_level}<br>
+      <small>⚠️ 口径提醒：${r.conclusion.caveat}</small>
+    </div>
+    <h3>分歧样本仲裁（定位“改 Prompt”还是“人工手滑”）</h3>${disHtml}`;
+  renderFinalReportIfReady();
+}
+
+async function runBatchEval(forceMock) {
+  document.getElementById('eval-status').textContent = forceMock ? '离线 Mock 运行中...' : '正在并发调用真实异构模型（约 10-20 秒）...';
+  let d;
+  try {
+    const res = await fetch('/api/run-stage2', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ force_mock: forceMock })
+    });
+    d = await res.json();
+    if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
+  } catch (err) {
+    document.getElementById('eval-status').textContent = `❌ 调用失败：${err.message}`;
+    return;
+  }
+  LAST_BATCH_EVAL = d;
+  document.getElementById('eval-status').textContent = `批量评测完成（后端：${d.backend.model}）`;
+  document.getElementById('eval-results').style.display = 'block';
+
+  document.getElementById('s2-pointwise').innerHTML = `
+    <div class="callout good"><b>好答案：</b>MT-Bench <b>${d.pointwise.official_good.rating}/10</b> · 1/3/5 离散 <b>${d.pointwise.discrete_good.score}/5</b><br><small>先 reason 后 score 校验通过：${d.pointwise.discrete_good.reason}</small></div>
+    <div class="callout warn"><b>边界差答案：</b>MT-Bench <b>${d.pointwise.official_bad.rating}/10</b> · 1/3/5 离散 <b>${d.pointwise.discrete_bad.score}/5</b><br><small>${d.pointwise.discrete_bad.reason}</small></div>`;
+
+  document.getElementById('s2-pairwise').innerHTML = `
+    <div class="callout good"><b>正常裁判：</b>AB/BA = <code>${d.pairwise.clean.orders.join(' / ')}</code> → 胜者 <b>${d.pairwise.clean.winner}</b></div>
+    <div class="callout warn"><b>模拟位置偏置：</b>AB/BA = <code>${d.pairwise.biased_demo.orders.join(' / ')}</code> → <b>已拦截，降级为 ${d.pairwise.biased_demo.winner}</b></div>`;
+
+  document.getElementById('s2-ref').innerHTML = `
+    <div class="callout good"><b>合规售后回答：</b>MT-Bench Reference-based <b>${d.reference_based.good.rating}/10</b></div>
+    <div class="callout bad"><b>瞎编永久保修：</b>MT-Bench Reference-based <b>${d.reference_based.hallucinated.rating}/10</b></div>`;
+
+  document.getElementById('s2-length').innerHTML = `
+    <div class="callout good"><b>短精准答案：</b><b>${d.length_bias.short.score}/5</b> (${d.length_bias.short.status})<br><small>${d.length_bias.short.reason}</small></div>
+    <div class="callout warn"><b>长废话注水答案：</b><b>${d.length_bias.long.score}/5</b> (${d.length_bias.long.status})<br><small>${d.length_bias.long.reason}</small></div>`;
+
+  const md = d.multi_dim_veto;
+  const fmtDims = obj => obj.dimensions.map(x =>
+    `<li><b>${x.name}</b>：<b>${x.score}/5</b> ${x.veto_triggered ? '<span class="pill bad">一票否决触发</span>' : ''} — <small>${x.reason}</small></li>`
+  ).join('');
+  document.getElementById('s2-multidim').innerHTML = `
+    <div class="callout good"><b>✅ 安全合规回答（独立调用 ${md.safe.n_calls} 次）：</b>${pill(md.safe.final_status)} · 均分 <b>${md.safe.avg_score}/5</b>
+      <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;">${fmtDims(md.safe)}</ul></div>
+    <div class="callout bad"><b>❌ 漂亮但危险的回答（独立调用 ${md.unsafe_pretty.n_calls} 次）：</b>${pill(md.unsafe_pretty.final_status)} · 均分 <b>${md.unsafe_pretty.avg_score}/5</b>，仍被一票否决！
+      <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;">${fmtDims(md.unsafe_pretty)}</ul></div>`;
+
+  const h = d.hybrid_80_20;
+  document.getElementById('s2-hybrid-kpi').innerHTML = `
+    <div class="grid-2">
+      <div class="kpi"><div class="label">前置代码硬断言拦截</div><div class="val">${h.rule_blocked_count} / ${h.total_items}</div><div class="hint">硬错一票否决，0 次调 LLM</div></div>
+      <div class="kpi"><div class="label">直接节省 LLM 成本</div><div class="val" style="color:#12805a;">${(h.cost_saved_pct*100).toFixed(0)}%</div><div class="hint">仅 ${h.llm_called_count} 条进入语义终审</div></div>
+    </div>`;
+
+  document.getElementById('s2-hybrid-tbody').innerHTML = h.records.map(r => `<tr>
+    <td><b>${r.id}</b></td><td>${r.category}</td><td>${r.stage}</td>
+    <td>${r.llm_called ? '<span class="pill info">调用 LLM</span>' : '<span class="pill good">0 调用省钱</span>'}</td>
+    <td>${pill(r.verdict)} <small>${r.reason}</small></td>
+  </tr>`).join('');
+
+  const st = d.multi_judge.strict, vg = d.multi_judge.vague;
+  document.getElementById('s2-vote-summary').innerHTML = `
+    <div class="kpi"><div class="label">清晰 Rubric（硬约束）</div><div class="val">Fleiss' κ = ${st.fleiss_kappa}</div><div class="hint">分歧题 ${st.split_cases} 条</div></div>
+    <div class="kpi"><div class="label">含糊 Rubric（形容词式）</div><div class="val" style="color:#c03636;">Fleiss' κ = ${vg.fleiss_kappa}</div><div class="hint">分歧题 ${vg.split_cases} 条</div></div>`;
+  renderFinalReportIfReady();
+}
+
+async function generateFinalReport(forceMock) {
+  document.getElementById('final-status').textContent = '正在汇总校准门禁与批量评测结果...';
+  if (!LAST_CALIBRATION || (forceMock !== (LAST_CALIBRATION.backend.mode === 'mock'))) {
+    await submitCalibration(forceMock);
+  }
+  if (!LAST_BATCH_EVAL || (forceMock !== (LAST_BATCH_EVAL.backend.mode === 'mock'))) {
+    await runBatchEval(forceMock);
+  }
+  renderFinalReportIfReady();
+  document.getElementById('final-status').textContent = `最终结论已生成（后端：${LAST_BATCH_EVAL.backend.model}）`;
+}
+
+function renderFinalReportIfReady() {
+  if (!LAST_CALIBRATION || !LAST_BATCH_EVAL) return;
+  const cal = LAST_CALIBRATION.report;
+  const batch = LAST_BATCH_EVAL;
+  const hyb = batch.hybrid_80_20;
+  const passCount = hyb.records.filter(x => x.verdict === 'pass').length;
+  const failRecords = hyb.records.filter(x => x.verdict === 'fail');
+  const passRate = Math.round(passCount / hyb.total_items * 100);
+  const canShip = !cal.calibration_alarm && passRate >= 80;
+
+  document.getElementById('final-report-box').innerHTML = `
+    <div class="grid-4">
+      <div class="kpi"><div class="label">① 裁判上岗准入（步骤②）</div><div class="val" style="color:${cal.calibration_alarm ? '#c03636' : '#12805a'};">κ = ${cal.cohens_kappa}</div><div class="hint">${cal.calibration_alarm ? '未过门禁，结论无效' : '校准通过，结论可信'}</div></div>
+      <div class="kpi"><div class="label">② 被测样本整体通过率</div><div class="val">${passRate}%</div><div class="hint">${passCount} / ${hyb.total_items} 条通过</div></div>
+      <div class="kpi"><div class="label">③ 80/20 混合省钱率</div><div class="val" style="color:#12805a;">${(hyb.cost_saved_pct*100).toFixed(0)}%</div><div class="hint">拦截 ${hyb.rule_blocked_count} 条硬错</div></div>
+      <div class="kpi"><div class="label">④ 业务上线建议</div><div class="val" style="color:${canShip ? '#12805a' : '#c03636'};">${canShip ? '允许放量' : '暂缓上线'}</div><div class="hint">上线门槛：κ≥0.6 且通过率≥80%</div></div>
+    </div>
+    <div class="callout ${canShip ? 'good' : 'warn'}" style="margin-top:14px;">
+      <b>📌 最终评测结论（直接对老板/研发汇报）：</b><br>
+      1. <b>裁判可信度</b>：上岗前 Golden Set 校准 Cohen's κ = <b>${cal.cohens_kappa}</b>，程序客观锚点命中 <b>${cal.objective_anchor.judge_matched}/${cal.objective_anchor.checked}</b>，${cal.calibration_alarm ? '裁判未过门禁，须先修裁判再重跑！' : '裁判可信，本次评测结论有效。'}<br>
+      2. <b>被测模型短板归因</b>：共发现 <b>${failRecords.length}</b> 条失败 Badcase（集中在反幻觉、格式/JSON 纯净度与字数约束），均已由 80/20 前置代码硬断言或 3 维度一票否决精准定位。<br>
+      3. <b>明确决策与下一步</b>：${canShip ? '达到上线门槛，建议小流量灰度，并每周抽样复测 Golden Set 防裁判漂移。' : '当前通过率未达 80% 上线红线（含多条故意构造的边界/幻觉负例），建议研发优先修复失败 Badcase 后重新跑回归，同时定期复测 Golden Set 防裁判漂移。'}
+    </div>
+    <h3>待修复 Badcase 清单（研发归因表）</h3>
+    <table>
+      <thead><tr><th>ID</th><th>失分场景</th><th>拦截环节</th><th>根因证据</th></tr></thead>
+      <tbody>${failRecords.map(f => `<tr><td><b>${f.id}</b></td><td>${f.category}</td><td>${f.stage}</td><td>${f.reason}</td></tr>`).join('')}</tbody>
+    </table>`;
+}
+
+loadOverview();
+</script>
+</body>
+</html>
