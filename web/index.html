@@ -55,6 +55,20 @@
   .pick-btn { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 5px 14px; font-size: 13px; cursor: pointer; font-weight: 600; }
   .pick-btn.sel-pass { background: var(--good); color: #fff; border-color: var(--good); }
   .pick-btn.sel-fail { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .scene-box { background: #f8faff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+  .scene-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .scene-head-title { font-size: 14px; font-weight: 700; color: #1e3274; }
+  .scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 820px) { .scene-grid { grid-template-columns: 1fr; } }
+  .scene-btn { text-align: left; border: 1.5px solid #d7e0f2; background: #fff; border-radius: 10px; padding: 11px 13px; cursor: pointer; transition: all .15s ease; }
+  .scene-btn:hover { border-color: #93a8f4; background: #fafcff; }
+  .scene-btn.active { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 2px rgba(59,91,219,.16); }
+  .scene-btn .s-title { font-size: 13.5px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+  .scene-btn.active .s-title { color: #243b8a; }
+  .scene-btn .s-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+  .scene-btn .s-check { display: none; font-size: 11.5px; background: var(--primary); color: #fff; padding: 1px 7px; border-radius: 999px; }
+  .scene-btn.active .s-check { display: inline-block; }
+  .scene-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d7e0f2; }
   details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; background: #fff; }
   summary { font-weight: 600; cursor: pointer; color: #1e3274; }
   details p, details ul { margin: 8px 0 4px; font-size: 14px; color: #334155; }
@@ -138,19 +152,39 @@
       <div class="sub">
         <b>关键工业原则：裁判必须先“持证上岗”，才能去跑大批量业务评测！</b>先拿 12 道黄金校准题让真人和 AI 裁判分别打分，核对<b>人机一致率 Cohen's κ</b>（满分 1 表示人机 100% 一致；&lt; 0.6 立即打回改 Prompt，≥ 0.6 才放行进入步骤 ③）。
       </div>
-      <div class="btn-group">
-        <button class="btn secondary" onclick="fillDemoLabels('good')">📋 填入标准人工标注（校准通过）</button>
-        <button class="btn secondary" onclick="fillDemoLabels('slip')">🎭 模拟人工手滑 2 题</button>
-        <button class="btn secondary" onclick="fillDemoLabels('alarm')">🚨 模拟严重分歧（触发 κ &lt; 0.6 拦回）</button>
-        <button class="btn" onclick="submitCalibration(true)">🚀 校准裁判（离线 Mock）</button>
-        <button class="btn secondary" onclick="submitCalibration(false)">⚡ 校准裁判（.env 真实模型）</button>
-        <span id="cal-status" class="sub" style="margin:0;"></span>
+      <div class="scene-box">
+        <div class="scene-head">
+          <div class="scene-head-title">选择体验场景（点选后自动离线秒跑校准，下方结果实时切换）</div>
+        </div>
+        <div class="scene-grid">
+          <button type="button" class="scene-btn" id="scene-good" onclick="selectScenario('good')">
+            <div class="s-title"><span>✅ 场景 A：正常人工标注</span><span class="s-check">当前选中</span></div>
+            <div class="s-desc">真人与 AI 裁判意见一致 → 预期 <b>κ = 1，放行上岗</b></div>
+          </button>
+          <button type="button" class="scene-btn" id="scene-slip" onclick="selectScenario('slip')">
+            <div class="s-title"><span>🎭 场景 B：模拟人工手滑 2 题</span><span class="s-check">当前选中</span></div>
+            <div class="s-desc">看防走神测谎题与客观标准题如何抓出“人标错了，不是 AI 错”</div>
+          </button>
+          <button type="button" class="scene-btn" id="scene-alarm" onclick="selectScenario('alarm')">
+            <div class="s-title"><span>🚨 场景 C：严重分歧（触发拦截）</span><span class="s-check">当前选中</span></div>
+            <div class="s-desc">人机大面积打架 → 预期 <b>κ &lt; 0.6，拦截禁止上岗</b></div>
+          </button>
+        </div>
+        <div class="scene-footer">
+          <span id="cal-status" class="sub" style="margin:0;">请选择上方任意场景开始校准</span>
+          <button type="button" class="btn secondary" style="padding:6px 13px;font-size:13px;" onclick="submitCalibration(false)">⚡ 用 .env 真实模型重跑当前场景</button>
+        </div>
       </div>
 
       <div id="cal-report" style="display:none; margin-bottom:18px;"></div>
 
-      <h3>Golden Set 人工盲标区（12 题，含 2 道防走神测谎题测真人前后是否一致）</h3>
-      <div id="annotate-list"></div>
+      <details id="manual-annotate-details">
+        <summary>进阶体验（可选）：展开亲自扮演“人工标记者”逐题改分（<span id="annotate-summary-tag">当前：未选择</span>）</summary>
+        <div class="sub" style="margin:8px 0 10px;">
+          这里模拟真人给 12 道考题打“我判通过 / 我判不通过”（含 2 道防走神测谎题）。<b>手动修改任意一题后，上方校准结果会实时刷新</b>。
+        </div>
+        <div id="annotate-list"></div>
+      </details>
     </div>
   </section>
 
@@ -285,13 +319,23 @@
 let OVERVIEW = null;
 let LAST_CALIBRATION = null;
 let LAST_BATCH_EVAL = null;
+let ACTIVE_SCENARIO = null;
 const USER_LABELS = {};
+const SCENARIO_NAMES = {
+  good: '场景 A：正常人工标注',
+  slip: '场景 B：模拟人工手滑 2 题',
+  alarm: '场景 C：严重分歧（触发拦截）',
+  custom: '自定义手动标注'
+};
 
 function switchTab(id, btn) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
+  if (id === 'step2' && OVERVIEW && !LAST_CALIBRATION) {
+    selectScenario('good');
+  }
 }
 
 function escHtml(s) {
@@ -355,8 +399,8 @@ function renderAnnotateList() {
       <div class="annotate-head">
         <div><b>#${idx + 1} [${it.id}]</b> · ${it.category}</div>
         <div>
-          <button class="pick-btn ${cur === 'pass' ? 'sel-pass' : ''}" onclick="pickLabel('${it.id}','pass')">✓ 通过</button>
-          <button class="pick-btn ${cur === 'fail' ? 'sel-fail' : ''}" onclick="pickLabel('${it.id}','fail')">✗ 不通过</button>
+          <button class="pick-btn ${cur === 'pass' ? 'sel-pass' : ''}" onclick="pickLabel('${it.id}','pass')">我判通过</button>
+          <button class="pick-btn ${cur === 'fail' ? 'sel-fail' : ''}" onclick="pickLabel('${it.id}','fail')">我判不通过</button>
         </div>
       </div>
       <div style="font-size:13.5px;margin-top:5px;"><b>问题：</b>${it.question}</div>
@@ -366,7 +410,22 @@ function renderAnnotateList() {
   }).join('');
 }
 
-function pickLabel(id, v) { USER_LABELS[id] = v; renderAnnotateList(); }
+function updateScenarioUI(mode) {
+  ACTIVE_SCENARIO = mode;
+  ['good', 'slip', 'alarm'].forEach(k => {
+    const el = document.getElementById(`scene-${k}`);
+    if (el) el.classList.toggle('active', mode === k);
+  });
+  const tag = document.getElementById('annotate-summary-tag');
+  if (tag) tag.textContent = `当前：${SCENARIO_NAMES[mode] || '未选择'}`;
+}
+
+function pickLabel(id, v) {
+  USER_LABELS[id] = v;
+  updateScenarioUI('custom');
+  renderAnnotateList();
+  submitCalibration(true);
+}
 
 function fillDemoLabels(mode) {
   OVERVIEW.dataset.forEach(it => { USER_LABELS[it.id] = it.demo_human_label; });
@@ -376,7 +435,13 @@ function fillDemoLabels(mode) {
   } else if (mode === 'alarm') {
     OVERVIEW.dataset.forEach(it => { USER_LABELS[it.id] = it.demo_human_label === 'pass' ? 'fail' : 'pass'; });
   }
+  updateScenarioUI(mode);
   renderAnnotateList();
+}
+
+function selectScenario(mode) {
+  fillDemoLabels(mode);
+  submitCalibration(true);
 }
 
 async function submitCalibration(forceMock = true) {
@@ -396,7 +461,8 @@ async function submitCalibration(forceMock = true) {
   }
   LAST_CALIBRATION = data;
   const r = data.report;
-  document.getElementById('cal-status').textContent = `校准完成（后端：${data.backend.model}）`;
+  const sceneLabel = SCENARIO_NAMES[ACTIVE_SCENARIO] || '默认场景';
+  document.getElementById('cal-status').textContent = `✅ 已完成（${sceneLabel} · 后端：${data.backend.model}）`;
 
   const intra = r.intra_rater.agreement === null ? 'N/A' : `${(r.intra_rater.agreement*100).toFixed(0)}%`;
   const anc = r.objective_anchor.accuracy === null ? 'N/A' : `${r.objective_anchor.judge_matched}/${r.objective_anchor.checked} (${(r.objective_anchor.accuracy*100).toFixed(0)}%)`;
