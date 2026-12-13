@@ -40,7 +40,8 @@ def main() -> int:
     client = get_client(force_mock=args.mock)
     dataset = load_dataset()
     official_prompts = load_official_mt_bench_prompts()
-    bias_check = check_self_enhancement_risk(client.target_model, client.model)
+    judge_name = getattr(client, "judge_model", client.model)
+    bias_check = check_self_enhancement_risk(client.target_model, judge_name)
 
     print("=" * 74)
     print(f"LLM-as-a-Judge 工业 4 步闭环演示 | 被测: {client.target_model} | 裁判: {client.model} ({client.mode})")
