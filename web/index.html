@@ -83,20 +83,48 @@
   details.mini-qa summary { font-size: 12.5px; color: var(--primary); font-weight: 600; }
   details.mini-qa .qa-body { font-size: 12.5px; color: #334155; margin-top: 6px; line-height: 1.55; }
   details.mini-qa .qa-ans { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-top: 4px; white-space: pre-wrap; }
+  details.guide-box { background: #ffffff; border: 1.5px solid #cfd8f6; border-radius: 14px; padding: 12px 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(36,59,138,.05); }
+  details.guide-box summary { font-size: 15px; color: #1e3274; display: flex; justify-content: space-between; align-items: center; }
+  details.guide-box .guide-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+  @media (max-width: 820px) { details.guide-box .guide-grid { grid-template-columns: 1fr; } }
+  details.guide-box .guide-item { background: #f8faff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #334155; line-height: 1.55; }
+  details.guide-box .guide-item b { color: #1e3274; }
   code { background: #eef2ff; color: #243b8a; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>LLM-as-a-Judge 工业 4 步闭环实战工作台</h1>
-    <p>标准工业顺序：<b>① 评测前（定标准） → ② 上岗前（校裁判） → ③ 批量评测中（稳执行） → ④ 评测后（归因下结论）</b></p>
+    <h1>LLM-as-a-Judge（用 AI 当裁判）工业 4 步闭环实战工作台</h1>
+    <p>大白话：<b>请一个更靠谱的 AI 当“阅卷老师”，自动批改另一个 AI 的回答</b>。标准流程：<b>① 定标准 → ② 校裁判 → ③ 批量批卷 → ④ 出上线结论</b></p>
     <div class="badge-row">
       <span class="badge" id="backend-badge">正在检测后端...</span>
       <span class="badge">先校准再上岗 · 绝不盲信 AI 分数</span>
       <span class="badge">对齐 5 大高频面试考点</span>
     </div>
   </header>
+
+  <details class="guide-box" open>
+    <summary>📘 小白 30 秒看懂：什么是 LLM-as-a-Judge？这个工作台怎么玩？（点击可收起）</summary>
+    <div class="guide-grid">
+      <div class="guide-item">
+        <b>1. 什么是 LLM-as-a-Judge？</b><br>
+        <code>LLM</code> 是大语言模型，<code>Judge</code> 是裁判。合起来就是<b>“让 AI 当裁判，自动给另一个 AI 的回答打分”</b>（人工批几千条太慢太贵）。但直接让 AI 打分容易护短、被长废话骗高分，所以需要下面 4 步来管住它。
+      </div>
+      <div class="guide-item">
+        <b>2. 谁考谁？（角色分工）</b><br>
+        本工作台里，<b>被测模型（考生）</b>在答题，<b>裁判模型（阅卷老师）</b>在批卷。特意用两个不同的模型（如 DeepSeek 评豆包），防止模型“自己改自己卷子”偏心护短。
+      </div>
+      <div class="guide-item">
+        <b>3. 怎么按顺序体验？</b><br>
+        按上方 <b>① 定标准 → ② 校裁判 → ③ 稳执行 → ④ 下结论</b> 依次点一遍：先出 12 道考题和死规矩，再给 AI 裁判考上岗证，合格后批量批卷，最后出报告决定能不能上线；<b>⑤ 面试速查卡</b>可背话术。
+      </div>
+      <div class="guide-item">
+        <b>4. 怎么安全试玩（0 费用）？</b><br>
+        页面里所有标着<b>「离线 Mock」</b>或默认场景切换，都是本地秒出演示结果，<b>完全不花钱</b>；只有你在 <code>.env</code> 配了真实 API Key 并主动点<b>「真实模型」</b>时才会真正联网计费。
+      </div>
+    </div>
+  </details>
 
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('step1', this)">① 评测前：定标准</button>
@@ -327,13 +355,12 @@
 let OVERVIEW = null;
 let LAST_CALIBRATION = null;
 let LAST_BATCH_EVAL = null;
-let ACTIVE_SCENARIO = null;
+let BASE_SCENARIO = null;
 const USER_LABELS = {};
 const SCENARIO_NAMES = {
   good: '场景 A：正常人工标注',
   slip: '场景 B：模拟人工手滑 2 题',
-  alarm: '场景 C：严重分歧（触发拦截）',
-  custom: '自定义手动标注'
+  alarm: '场景 C：严重分歧（触发拦截）'
 };
 
 function switchTab(id, btn) {
@@ -418,32 +445,58 @@ function renderAnnotateList() {
   }).join('');
 }
 
-function updateScenarioUI(mode) {
-  ACTIVE_SCENARIO = mode;
+function getPresetLabels(mode) {
+  const labels = {};
+  OVERVIEW.dataset.forEach(it => { labels[it.id] = it.demo_human_label; });
+  if (mode === 'slip') {
+    labels['C09'] = 'pass';
+    labels['R01'] = 'pass';
+  } else if (mode === 'alarm') {
+    OVERVIEW.dataset.forEach(it => { labels[it.id] = it.demo_human_label === 'pass' ? 'fail' : 'pass'; });
+  }
+  return labels;
+}
+
+function countModifiedFromBase() {
+  if (!BASE_SCENARIO || !OVERVIEW) return 0;
+  const preset = getPresetLabels(BASE_SCENARIO);
+  return OVERVIEW.dataset.reduce((acc, it) => acc + (USER_LABELS[it.id] !== preset[it.id] ? 1 : 0), 0);
+}
+
+function getScenarioStatusLabel() {
+  if (!BASE_SCENARIO) return '未选择';
+  const baseName = SCENARIO_NAMES[BASE_SCENARIO];
+  const mod = countModifiedFromBase();
+  return mod > 0 ? `基于 ${baseName}（已微调 ${mod} 题）` : baseName;
+}
+
+function updateScenarioUI() {
+  const mod = countModifiedFromBase();
   ['good', 'slip', 'alarm'].forEach(k => {
     const el = document.getElementById(`scene-${k}`);
-    if (el) el.classList.toggle('active', mode === k);
+    if (!el) return;
+    const isActive = BASE_SCENARIO === k;
+    el.classList.toggle('active', isActive);
+    const badge = el.querySelector('.s-check');
+    if (badge) badge.textContent = (isActive && mod > 0) ? `当前选中 · 已微调 ${mod} 题` : '当前选中';
   });
   const tag = document.getElementById('annotate-summary-tag');
-  if (tag) tag.textContent = `当前：${SCENARIO_NAMES[mode] || '未选择'}`;
+  if (tag) tag.textContent = `当前：${getScenarioStatusLabel()}`;
 }
 
 function pickLabel(id, v) {
+  if (USER_LABELS[id] === v) return;
   USER_LABELS[id] = v;
-  updateScenarioUI('custom');
+  updateScenarioUI();
   renderAnnotateList();
   submitCalibration(true);
 }
 
 function fillDemoLabels(mode) {
-  OVERVIEW.dataset.forEach(it => { USER_LABELS[it.id] = it.demo_human_label; });
-  if (mode === 'slip') {
-    USER_LABELS['C09'] = 'pass';
-    USER_LABELS['R01'] = 'pass';
-  } else if (mode === 'alarm') {
-    OVERVIEW.dataset.forEach(it => { USER_LABELS[it.id] = it.demo_human_label === 'pass' ? 'fail' : 'pass'; });
-  }
-  updateScenarioUI(mode);
+  BASE_SCENARIO = mode;
+  const preset = getPresetLabels(mode);
+  Object.keys(preset).forEach(k => { USER_LABELS[k] = preset[k]; });
+  updateScenarioUI();
   renderAnnotateList();
 }
 
@@ -488,7 +541,7 @@ async function submitCalibration(forceMock = true) {
   }
   LAST_CALIBRATION = data;
   const r = data.report;
-  const sceneLabel = SCENARIO_NAMES[ACTIVE_SCENARIO] || '默认场景';
+  const sceneLabel = getScenarioStatusLabel();
   document.getElementById('cal-status').textContent = `✅ 已完成（${sceneLabel} · 后端：${data.backend.model}）`;
 
   const intra = r.intra_rater.agreement === null ? 'N/A' : `${(r.intra_rater.agreement*100).toFixed(0)}%`;
@@ -498,10 +551,24 @@ async function submitCalibration(forceMock = true) {
     ? '⛔ 准入门禁未通过（κ < 0.6）：禁止放行批量评测，请先优化裁判 Prompt/Rubric 后重新校准！'
     : '✅ 准入门禁通过：裁判已“持证上岗”，可进入步骤 ③ 执行大批量评测！';
 
-  let disHtml = '<div class="callout good">🎉 Golden Set 人机完全一致，无分歧样本。</div>';
+  let disHtml = `
+    <div class="callout good" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div>
+        <b>🎉 当前 12 题里，真人与 AI 裁判 100% 判得一样，没有冲突。</b><br>
+        <small>这里专门用来展示“真人和 AI 判得不一样”的题，并裁定到底是人工手滑还是 AI 判错了。</small>
+      </div>
+      <button type="button" class="btn secondary" style="padding:6px 12px;font-size:12.5px;" onclick="selectScenario('slip')">🎭 切到场景 B 看真实冲突样例</button>
+    </div>`;
   if (r.disagreements.length > 0) {
-    disHtml = `<table><thead><tr><th>ID</th><th>样本</th><th>人工 vs 裁判</th><th>程序客观锚点仲裁</th></tr></thead><tbody>` +
-      r.disagreements.map(x => `<tr><td><b>${x.id}</b></td><td>${x.category}<br><small>${x.case_type}</small></td><td>人工 ${pill(x.human)} vs 裁判 ${pill(x.judge)}</td><td>${pill(x.anchor)}<br><small>${x.arbitration}</small></td></tr>`).join('') +
+    const dsMap = Object.fromEntries((OVERVIEW?.dataset || []).map(it => [it.id, it]));
+    disHtml = `<table><thead><tr><th>题号</th><th>冲突题目与待评回答（点击展开原文）</th><th>真人 vs AI 裁判</th><th>客观标准仲裁（到底谁错了）</th></tr></thead><tbody>` +
+      r.disagreements.map(x => {
+        const it = dsMap[x.id];
+        const qaHtml = it
+          ? `<details class="mini-qa"><summary>查看冲突原题、标准与待评回答</summary><div class="qa-body"><div><b>考题：</b>${escHtml(it.question)}</div><div style="margin-top:3px;color:#243b8a;"><b>评分标准：</b>${escHtml(it.rubric)}</div><div class="qa-ans"><b>待评回答：</b>${escHtml(it.answer)}</div></div></details>`
+          : '';
+        return `<tr><td><b>${x.id}</b></td><td>${escHtml(x.category)}<br><small style="color:#5c6b82;">${escHtml(x.case_type)}</small>${qaHtml}</td><td>真人 ${pill(x.human)}<br><span style="display:inline-block;margin-top:4px;">AI ${pill(x.judge)}</span></td><td>${pill(x.anchor)}<div style="font-size:12px;color:#334155;margin-top:4px;">${escHtml(x.arbitration)}</div></td></tr>`;
+      }).join('') +
       '</tbody></table>';
   }
 
