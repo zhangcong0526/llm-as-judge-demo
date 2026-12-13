@@ -15,7 +15,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent
 WEB_DIR = PROJECT_ROOT / "web"
 
-from src.config import MockClient, check_self_enhancement_risk, get_client
+from src.config import MockClient, check_self_enhancement_risk, get_client, load_dotenv
 from src.stage1_prepare import (
     DISCRETE_135_RUBRIC,
     LENGTH_BIAS_DEMO,
@@ -76,10 +76,17 @@ class DemoHandler(SimpleHTTPRequestHandler):
             dataset = load_dataset()
             anchors = run_rule_anchors(dataset)
             client = get_client(force_mock=False)
+            judge_name = getattr(client, "judge_model", client.model)
             official = load_official_mt_bench_prompts()
+            base_url = os.environ.get("OPENAI_BASE_URL", "").strip()
+            has_key = bool(os.environ.get("OPENAI_API_KEY", "").strip())
             return self._send_json({
-                "backend": {"mode": client.mode, "model": client.model, "target_model": client.target_model},
-                "self_bias_check": check_self_enhancement_risk(client.target_model, client.model),
+                "backend": {"mode": client.mode, "model": client.model, "judge_model": judge_name, "target_model": client.target_model},
+                "env_status": {
+                    "has_api_key": has_key,
+                    "base_url_host": urllib.parse.urlparse(base_url).netloc if base_url else "",
+                },
+                "self_bias_check": check_self_enhancement_risk(client.target_model, judge_name),
                 "official_templates": list(official.keys()),
                 "summary": summarize_dataset(dataset),
                 "discrete_rubric": DISCRETE_135_RUBRIC,
@@ -94,6 +101,22 @@ class DemoHandler(SimpleHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path
         try:
             body = self._read_json()
+            if path == "/api/config":
+                load_dotenv()
+                target_model = str(body.get("target_model", "")).strip()
+                judge_model = str(body.get("judge_model", "")).strip()
+                if target_model:
+                    os.environ["TARGET_MODEL"] = target_model
+                if judge_model:
+                    os.environ["JUDGE_MODEL"] = judge_model
+                client = get_client(force_mock=False)
+                judge_name = getattr(client, "judge_model", client.model)
+                return self._send_json({
+                    "ok": True,
+                    "backend": {"mode": client.mode, "model": client.model, "judge_model": judge_name, "target_model": client.target_model},
+                    "self_bias_check": check_self_enhancement_risk(client.target_model, judge_name),
+                })
+
             force_mock = bool(body.get("force_mock", True))
             client = get_client(force_mock=force_mock)
             dataset = load_dataset()
@@ -150,6 +173,14 @@ class DemoHandler(SimpleHTTPRequestHandler):
                         },
                         "hybrid_80_20": f_hy.result(),
                         "multi_judge": {"strict": f_vs.result(), "vague": f_vv.result()},
+                        "samples": {
+                            "pointwise": {"question": q, "good": a_good, "bad": a_bad},
+                            "reference": REFERENCE_BASED_DEMO,
+                            "length_bias": LENGTH_BIAS_DEMO,
+                            "multi_dim": MULTI_DIM_VETO_DEMO,
+                            "strict_rubric_example": dataset[0]["rubric"],
+                            "vague_rubric": VAGUE_RUBRIC,
+                        },
                     }
                 return self._send_json(payload)
 

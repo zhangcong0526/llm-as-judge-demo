@@ -165,8 +165,9 @@ class OpenAICompatibleClient:
 class MockClient:
     """离线教学用伪裁判（零 API 费用，支持官方原生 MT-Bench 格式 + 工程强校验 JSON 格式）。"""
 
-    def __init__(self, simulate_position_bias: bool = False, target_model: str = "doubao-1.5-pro"):
-        self.model = "mock-deepseek-judge"
+    def __init__(self, simulate_position_bias: bool = False, target_model: str = "doubao-1.5-pro", judge_model: str = "deepseek-chat"):
+        self.judge_model = judge_model
+        self.model = f"mock-{judge_model}" if judge_model != "deepseek-chat" else "mock-deepseek-judge"
         self.target_model = target_model
         self.mode = "mock"
         self.simulate_position_bias = simulate_position_bias
@@ -292,12 +293,12 @@ class MockClient:
 def get_client(force_mock: bool = False) -> MockClient | OpenAICompatibleClient:
     """加载模型客户端：未配置 API Key 或 force_mock=True 时回退离线 Mock。"""
     load_dotenv()
-    target_model = os.environ.get("TARGET_MODEL", "doubao-1.5-pro").strip()
+    target_model = os.environ.get("TARGET_MODEL", "doubao-1.5-pro").strip() or "doubao-1.5-pro"
+    judge_model = os.environ.get("JUDGE_MODEL", "").strip() or "deepseek-chat"
     if force_mock:
-        return MockClient(target_model=target_model)
+        return MockClient(target_model=target_model, judge_model=judge_model)
     base = os.environ.get("OPENAI_BASE_URL", "").strip()
     key = os.environ.get("OPENAI_API_KEY", "").strip()
-    model = os.environ.get("JUDGE_MODEL", "").strip()
-    if base and key and model:
-        return OpenAICompatibleClient(base, key, model, target_model=target_model)
-    return MockClient(target_model=target_model)
+    if base and key and judge_model:
+        return OpenAICompatibleClient(base, key, judge_model, target_model=target_model)
+    return MockClient(target_model=target_model, judge_model=judge_model)

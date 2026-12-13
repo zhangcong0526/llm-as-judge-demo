@@ -83,59 +83,185 @@
   details.mini-qa summary { font-size: 12.5px; color: var(--primary); font-weight: 600; }
   details.mini-qa .qa-body { font-size: 12.5px; color: #334155; margin-top: 6px; line-height: 1.55; }
   details.mini-qa .qa-ans { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-top: 4px; white-space: pre-wrap; }
-  details.guide-box { background: #ffffff; border: 1.5px solid #cfd8f6; border-radius: 14px; padding: 12px 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(36,59,138,.05); }
-  details.guide-box summary { font-size: 15px; color: #1e3274; display: flex; justify-content: space-between; align-items: center; }
-  details.guide-box .guide-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
-  @media (max-width: 820px) { details.guide-box .guide-grid { grid-template-columns: 1fr; } }
-  details.guide-box .guide-item { background: #f8faff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #334155; line-height: 1.55; }
-  details.guide-box .guide-item b { color: #1e3274; }
+  .flow-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 16px; }
+  @media (max-width: 820px) { .flow-4 { grid-template-columns: 1fr; } }
+  .flow-card { background: #f8faff; border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; }
+  .flow-card .f-num { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .flow-card .f-title { font-size: 14.5px; font-weight: 700; color: #1e3274; margin-bottom: 4px; }
+  .flow-card .f-desc { font-size: 13px; color: #475569; line-height: 1.5; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .cfg-trigger { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 9px; padding: 7px 13px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .cfg-trigger:hover { background: rgba(255,255,255,.28); }
+  .modal-mask { position: fixed; inset: 0; background: rgba(15,23,42,.48); backdrop-filter: blur(2px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-mask.open { display: flex; }
+  .modal-card { background: #fff; border-radius: 16px; width: 100%; max-width: 500px; padding: 22px 24px; box-shadow: 0 20px 44px rgba(15,23,42,.24); border: 1px solid var(--border); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-head h3 { margin: 0; font-size: 17px; color: #1e3274; }
+  .modal-close { border: none; background: #f1f5f9; color: #475569; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+  .form-row input { width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; color: var(--text); }
+  .preset-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .chip-btn { border: 1px solid #d7e0f2; background: #f8faff; color: #243b8a; border-radius: 999px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
+  .chip-btn:hover { background: #eef2ff; }
+  .exp-overview { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 6px 0 18px; }
+  .ov-item { display: flex; gap: 10px; align-items: flex-start; background: #f8faff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; text-decoration: none; color: inherit; transition: border-color .15s ease, background .15s ease; }
+  .ov-item:hover { border-color: #93a8f4; background: #fff; }
+  .ov-mark { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--good-bg); color: var(--good); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .ov-mark.bad { background: var(--bad-bg); color: var(--bad); }
+  .ov-title { font-size: 13.5px; font-weight: 700; color: #1e3274; }
+  .ov-line { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+  .exp-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; scroll-margin-top: 12px; box-shadow: 0 1px 3px rgba(20,40,80,.04); }
+  .exp-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .exp-no { background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  .exp-title { font-size: 16px; font-weight: 700; color: var(--text); margin: 0; }
+  .exp-term { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .exp-how { font-size: 13.5px; color: #475569; margin: 10px 0 12px; line-height: 1.6; }
+  .q-banner { background: #f4f7fd; border: 1px solid #dce4f5; border-radius: 10px; padding: 9px 13px; font-size: 13.5px; color: #1e293b; margin-bottom: 10px; line-height: 1.55; }
+  .q-banner b { color: #1e3274; }
+  .ref-banner { background: #fffaf0; border: 1px solid #f2dcb0; border-radius: 10px; padding: 9px 13px; font-size: 13px; color: #5c4308; margin-bottom: 12px; line-height: 1.55; }
+  .cmp-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 820px) { .cmp-2 { grid-template-columns: 1fr; } }
+  .cmp-side { border-radius: 12px; padding: 13px 15px; border: 1px solid var(--border); background: #fcfdff; display: flex; flex-direction: column; }
+  .cmp-side.good { border-color: #bfe6d2; background: #f4fbf7; }
+  .cmp-side.bad { border-color: #f3c9c9; background: #fff7f7; }
+  .cmp-side.warn { border-color: #f2dcb0; background: #fffaf0; }
+  .cmp-label { font-size: 13.5px; font-weight: 700; color: #1e293b; }
+  .ans-box { background: #fff; border: 1px solid rgba(20,40,80,.10); border-radius: 9px; padding: 9px 11px; margin-top: 8px; font-size: 13px; color: #1e293b; line-height: 1.6; white-space: pre-wrap; }
+  .ans-point { font-size: 12px; margin-top: 6px; padding: 3px 8px; border-radius: 6px; display: inline-block; font-weight: 600; }
+  .ans-point.good { background: #e2f5ec; color: #0f6e4b; }
+  .ans-point.bad { background: #fde8e8; color: #b42323; }
+  .verdict-divider { border-top: 1px dashed rgba(20,40,80,.15); margin: 10px 0 8px; padding-top: 8px; }
+  .verdict-tag { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: .3px; }
+  .cmp-score { font-size: 23px; font-weight: 800; margin: 2px 0 4px; color: #243b8a; line-height: 1.25; }
+  .cmp-side.good .cmp-score { color: var(--good); }
+  .cmp-side.bad .cmp-score { color: var(--bad); }
+  .cmp-side.warn .cmp-score { color: var(--warn); }
+  .cmp-score small { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .cmp-reason { font-size: 12.5px; color: #475569; line-height: 1.55; }
+  .pk-round { background: #fff; border: 1px solid rgba(20,40,80,.10); border-radius: 9px; padding: 8px 10px; margin-top: 8px; font-size: 12.5px; color: #334155; line-height: 1.55; }
+  .pk-slot { display: inline-block; padding: 1px 7px; border-radius: 5px; font-weight: 700; font-size: 12px; }
+  .pk-slot.g { background: #e2f5ec; color: #0f6e4b; }
+  .pk-slot.b { background: #fff0d6; color: #945d00; }
+  .exp-takeaway { margin-top: 12px; background: #eef2ff; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; color: #1e3274; line-height: 1.55; }
+  .exp-takeaway.bad { background: var(--bad-bg); color: var(--bad); }
+  .step-list { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: 13px; color: #334155; }
+  .step-list li { padding: 3px 0; }
+  .exp-foot { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .pitch-steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+  @media (max-width: 820px) { .pitch-steps { grid-template-columns: 1fr; } }
+  .pitch-step { background: #fff; border: 1px solid #bfe6d2; border-radius: 10px; padding: 10px 13px; font-size: 13.5px; color: #1e293b; line-height: 1.55; }
+  .pitch-step .ps-head { font-weight: 700; color: #0f6e4b; margin-bottom: 3px; font-size: 13.5px; }
+  details.iv-qa { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; background: #fff; }
+  details.iv-qa[open] { border-color: #b8c7f4; box-shadow: 0 2px 8px rgba(36,59,138,.05); }
+  details.iv-qa summary { font-size: 14.5px; font-weight: 700; color: #1e3274; display: flex; align-items: center; gap: 8px; }
+  .iv-tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); flex: none; }
+  .iv-block { margin-top: 10px; padding: 9px 12px; border-radius: 9px; font-size: 13.5px; line-height: 1.6; }
+  .iv-plain { background: #fffaf0; border: 1px solid #f3dfb8; color: #5c4308; }
+  .iv-speak { background: #f4fbf7; border: 1px solid #c6ead7; color: #163a2a; }
+  .iv-code { background: #f5f7fd; border: 1px dashed #c8d4f0; color: #2b3a55; font-size: 12.5px; }
   code { background: #eef2ff; color: #243b8a; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>LLM-as-a-Judge（用 AI 当裁判）工业 4 步闭环实战工作台</h1>
-    <p>大白话：<b>请一个更靠谱的 AI 当“阅卷老师”，自动批改另一个 AI 的回答</b>。标准流程：<b>① 定标准 → ② 校裁判 → ③ 批量批卷 → ④ 出上线结论</b></p>
+    <div class="header-top">
+      <div>
+        <h1>LLM-as-a-Judge（用 AI 当裁判）工业 4 步闭环实战工作台</h1>
+        <p>大白话：<b>请一个更靠谱的 AI 当“阅卷老师”，自动批改另一个 AI 的回答</b>。标准流程：<b>① 定标准 → ② 校裁判 → ③ 批量批卷 → ④ 出上线结论</b></p>
+      </div>
+      <button type="button" class="cfg-trigger" onclick="openConfigModal()">⚙️ 全局模型配置</button>
+    </div>
     <div class="badge-row">
       <span class="badge" id="backend-badge">正在检测后端...</span>
       <span class="badge">先校准再上岗 · 绝不盲信 AI 分数</span>
-      <span class="badge">对齐 5 大高频面试考点</span>
+      <span class="badge">对齐 AI 测试 8 大必考题</span>
     </div>
   </header>
 
-  <details class="guide-box" open>
-    <summary>📘 小白 30 秒看懂：什么是 LLM-as-a-Judge？这个工作台怎么玩？（点击可收起）</summary>
-    <div class="guide-grid">
-      <div class="guide-item">
-        <b>1. 什么是 LLM-as-a-Judge？</b><br>
-        <code>LLM</code> 是大语言模型，<code>Judge</code> 是裁判。合起来就是<b>“让 AI 当裁判，自动给另一个 AI 的回答打分”</b>（人工批几千条太慢太贵）。但直接让 AI 打分容易护短、被长废话骗高分，所以需要下面 4 步来管住它。
-      </div>
-      <div class="guide-item">
-        <b>2. 谁考谁？（角色分工）</b><br>
-        本工作台里，<b>被测模型（考生）</b>在答题，<b>裁判模型（阅卷老师）</b>在批卷。特意用两个不同的模型（如 DeepSeek 评豆包），防止模型“自己改自己卷子”偏心护短。
-      </div>
-      <div class="guide-item">
-        <b>3. 怎么按顺序体验？</b><br>
-        按上方 <b>① 定标准 → ② 校裁判 → ③ 稳执行 → ④ 下结论</b> 依次点一遍：先出 12 道考题和死规矩，再给 AI 裁判考上岗证，合格后批量批卷，最后出报告决定能不能上线；<b>⑤ 面试速查卡</b>可背话术。
-      </div>
-      <div class="guide-item">
-        <b>4. 怎么安全试玩（0 费用）？</b><br>
-        页面里所有标着<b>「离线 Mock」</b>或默认场景切换，都是本地秒出演示结果，<b>完全不花钱</b>；只有你在 <code>.env</code> 配了真实 API Key 并主动点<b>「真实模型」</b>时才会真正联网计费。
-      </div>
-    </div>
-  </details>
-
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('step1', this)">① 评测前：定标准</button>
+    <button class="tab-btn active" onclick="switchTab('step0', this)">⓪ 小白须知（必看）</button>
+    <button class="tab-btn" id="tab-btn-step1" onclick="switchTab('step1', this)">① 评测前：定标准</button>
     <button class="tab-btn" onclick="switchTab('step2', this)">② 上岗前：校裁判</button>
     <button class="tab-btn" onclick="switchTab('step3', this)">③ 批量评测中：稳执行</button>
     <button class="tab-btn" onclick="switchTab('step4', this)">④ 评测后：归因下结论</button>
     <button class="tab-btn" onclick="switchTab('step5', this)">⑤ 面试速查卡</button>
   </div>
 
+  <!-- 步骤 0：小白须知 -->
+  <section id="step0" class="panel active">
+    <div class="card">
+      <h2>📘 欢迎来到 LLM-as-a-Judge 实战工作台（小白 1 分钟看懂）</h2>
+      <div class="sub">如果你是第一次接触“大模型评测”，先把下面 4 件事看明白，后面每一步都会像逛商场一样清楚。</div>
+
+      <div class="callout good">
+        <b>1. 什么是 LLM-as-a-Judge？（一句话解释）</b><br>
+        <code>LLM</code> = 大语言模型（如豆包、DeepSeek），<code>Judge</code> = 裁判。<br>
+        合起来就是：<b>请一个更靠谱的 AI 当“阅卷老师”，自动批改另一个 AI 的回答</b>。<br>
+        <small>为什么需要它？因为上线前要测几千条 AI 回复，全靠人工一条条看太慢太贵；但直接让 AI 打分又很容易“护短、看字多就给高分、或者瞎打分”，所以必须走下面这套工业级 4 步流程把它管住。</small>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="callout" style="margin:0;">
+          <b>2. 本工作台里“谁考谁”？（角色分工）</b><br>
+          • <b>考生（被测模型）</b>：当前为 <code id="s0-target-model">doubao-1.5-pro</code>，负责回答问题。<br>
+          • <b>阅卷老师（AI 裁判）</b>：当前为 <code id="s0-judge-model">deepseek-chat</code>，负责批改考生的回答。<br>
+          • <b>为什么要找两个不同的模型？</b>防止“自己改自己卷子”偏心护短。<a href="javascript:void(0)" onclick="openConfigModal()" style="color:var(--primary);font-weight:600;margin-left:4px;">点此切换模型 →</a>
+        </div>
+        <div class="callout warn" style="margin:0;">
+          <b>3. 怎么安全试玩？（0 费用保证）</b><br>
+          • 页面里标着 <b>「离线 Mock」</b> 或点击 <b>场景 A / B / C</b>，都是本地模拟秒出结果，<b>完全不花钱、不消耗额度</b>。<br>
+          • 只有你在项目 <code>.env</code> 文件里填了真实 API Key，并且<b>主动点击「真实模型」按钮</b>时，才会真正联网请求大模型。
+        </div>
+      </div>
+
+      <h3>4. 整个评测为什么要分 4 步走？（用“招阅卷老师”来类比）</h3>
+      <div class="flow-4">
+        <div class="flow-card">
+          <div class="f-num">步骤 ① · 评测前</div>
+          <div class="f-title">定标准（出考卷）</div>
+          <div class="f-desc">先准备 12 道典型考题和“1/3/5 分”死规矩。能用免费代码一眼查出硬伤的（比如超字数、JSON 报错），直接代码拦截，省掉 AI 费用。</div>
+        </div>
+        <div class="flow-card">
+          <div class="f-num">步骤 ② · 上岗前</div>
+          <div class="f-title">校裁判（考上岗证）</div>
+          <div class="f-desc">让真人和 AI 裁判各自独立批这 12 道题，核对两人判得像不像（一致率 κ ≥ 0.6 才发上岗证；不合格直接拦下，绝不盲目批量跑）。</div>
+        </div>
+        <div class="flow-card">
+          <div class="f-num">步骤 ③ · 批量评测中</div>
+          <div class="f-title">稳执行（正式批卷）</div>
+          <div class="f-desc">裁判持证上岗后，正式批量批卷。用“位置对调（AB/BA）”“废话扣分”“红线一票否决”防偏心，并继续用 80/20 规则省钱。</div>
+        </div>
+        <div class="flow-card">
+          <div class="f-num">步骤 ④ · 评测后</div>
+          <div class="f-title">归因下结论（出成绩单）</div>
+          <div class="f-desc">汇总裁判是否可信、考生通过率多少、具体错在哪几道 Badcase，最后拍板：这版模型“允许上线”还是“打回重改”。</div>
+        </div>
+      </div>
+
+      <h3>5. 小白常见“黑话” 60 秒翻译表（后面看到不发懵）</h3>
+      <table>
+        <thead><tr><th style="width:24%;">页面里的专业词</th><th style="width:36%;">大白话是什么意思</th><th>为什么要有它</th></tr></thead>
+        <tbody>
+          <tr><td><b>Golden Set（黄金校准集）</b></td><td>人工预先挑好并标好标准答案的 12 道“标准考卷”。</td><td>用来给 AI 裁判做岗前考试，测它打分准不准。</td></tr>
+          <tr><td><b>Rubric（评分细则）</b></td><td>写死的“阅卷标准”（只打 1 / 3 / 5 三档，先写理由再打分）。</td><td>防止 AI 裁判像庸官一样凭感觉乱打分。</td></tr>
+          <tr><td><b>Cohen's κ（科恩卡帕系数）</b></td><td>衡量“AI 裁判”和“真人”判得像不像的指标（满分 1，≥0.6 合格）。</td><td>不到 0.6 说明裁判和人想法不一致，必须打回改提示词。</td></tr>
+          <tr><td><b>80/20 代码初筛（硬断言）</b></td><td>80% 简单硬伤（字数、格式、JSON）先用免费代码查，只留 20% 语义题给 AI。</td><td>省钱又稳定，代码 0 成本且永远不会看走眼。</td></tr>
+          <tr><td><b>防走神测谎题（R01 / R02）</b></td><td>故意复制两道一模一样的题藏在考卷里，看真人前后判得一不一致。</td><td>区分“人手滑标乱了”还是“AI 裁判判错了”。</td></tr>
+          <tr><td><b>Swap Test（AB/BA 位置对调）</b></td><td>两个回答 PK 时，把顺序换过来再比一次，两次结果一致才算真赢。</td><td>防止 AI 裁判犯“偏爱第一个选项（位置偏置）”的毛病。</td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span class="sub" style="margin:0;">提示：右上角还有 <b>「⑤ 面试速查卡」</b>，汇总了面试可直接开口说的 30 秒话术和 8 道 AI 测试必考追问。</span>
+        <button type="button" class="btn" onclick="switchTab('step1', document.getElementById('tab-btn-step1')); window.scrollTo({top:0, behavior:'smooth'});">🚀 我看懂了，开始体验：进入步骤 ①（定标准） →</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 步骤 1：评测前（定标准） -->
-  <section id="step1" class="panel active">
+  <section id="step1" class="panel">
     <div class="card">
       <h2>步骤 ① 评测前（定标准）—— 选模式 · 写死 Rubric · 80/20 规则分流</h2>
       <div class="sub">先定好评测集、1/3/5 分档明确标准（离散行为锚定）、代码硬断言和异构裁判配置，避免裁判“像庸官乱打分”。</div>
@@ -227,64 +353,26 @@
   <!-- 步骤 3：批量评测中（稳执行） -->
   <section id="step3" class="panel">
     <div class="card">
-      <h2>步骤 ③ 批量评测中（稳执行）—— 三模式 · 三偏置纠偏 · 一票否决 · 80/20 控费</h2>
-      <div class="sub">裁判通过步骤 ② 校准上岗后，正式执行大批量评测：前置 80% 代码硬断言省钱拦路，20% 语义样本交给独立 LLM 裁判并严格去偏。</div>
+      <h2>步骤 ③ 正式批卷（稳执行）—— 裁判持证上岗后，用 7 个小实验看它批得稳不稳</h2>
+      <div class="sub">裁判在步骤 ② 拿到上岗证后开始正式批卷。下面每个小实验验证 AI 裁判的一项本事，统一按 <b>「怎么考 → 看结果 → 💡 这说明什么」</b> 阅读即可。</div>
       <div class="btn-group">
-        <button class="btn" onclick="runBatchEval(true)">▶ 离线 Mock 秒跑批量评测</button>
-        <button class="btn secondary" onclick="runBatchEval(false)">⚡ 使用 .env 真实异构模型运行</button>
+        <button class="btn" onclick="runBatchEval(true)">▶ 重新运行（离线 Mock，0 费用）</button>
+        <button class="btn secondary" onclick="runBatchEval(false)">⚡ 用 .env 真实模型运行</button>
         <span id="eval-status" class="sub" style="margin:0;"></span>
       </div>
 
+      <div id="eval-empty" class="callout">首次进入本页会自动用离线 Mock 跑一遍（0 费用，1 秒出结果）。</div>
+
       <div id="eval-results" style="display:none;">
-        <div class="grid-3">
-          <div class="card" style="margin-bottom:0;">
-            <h3>模式 1：Pointwise（单点）</h3>
-            <div class="sub">官方 <code>single-v1</code> + 工程 1/3/5 先理后分强校验</div>
-            <div id="s2-pointwise"></div>
-          </div>
-          <div class="card" style="margin-bottom:0;">
-            <h3>模式 2：Pairwise + Swap Test</h3>
-            <div class="sub">官方 <code>pair-v2</code> + AB/BA 位置对调纠位置偏置</div>
-            <div id="s2-pairwise"></div>
-          </div>
-          <div class="card" style="margin-bottom:0;">
-            <h3>模式 3：Reference-based</h3>
-            <div class="sub">官方 <code>single-math-v1</code> 对照 RAG 售后规程批卷</div>
-            <div id="s2-ref"></div>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:16px;">
-          <div class="card" style="margin-bottom:0;">
-            <h3>偏置纠偏：长度偏置（短精准 vs 长废话）</h3>
-            <div class="sub">1/3/5 量表写死“冗长注水废话扣分”，防止字多占便宜。</div>
-            <div id="s2-length"></div>
-          </div>
-          <div class="card" style="margin-bottom:0;">
-            <h3>工程化控费：80/20 混合判定流水线</h3>
-            <div class="sub">代码硬断言前置一票否决（0 次调 LLM），仅语义样本调独立 LLM 裁判。</div>
-            <div id="s2-hybrid-kpi"></div>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:16px;">
-          <h3>单一维度拆开评（3 维度分别调 3 次）+ 红线 1 分一票否决</h3>
-          <div class="sub">防“加权平均掩盖致命错误”：把事实准确 / 格式合规 / 安全红线拆开独立调用 3 次，红线 1 分直接一票否决。</div>
-          <div class="grid-2" id="s2-multidim"></div>
-        </div>
-
-        <div class="card" style="margin-top:16px;">
-          <h3>80/20 混合流水线逐条路由明细</h3>
-          <table>
-            <thead><tr><th>ID</th><th>类别</th><th>判定环节</th><th>是否调 LLM</th><th>结果与理由</th></tr></thead>
-            <tbody id="s2-hybrid-tbody"></tbody>
-          </table>
-        </div>
-
-        <div class="card">
-          <h3>Rubric 受控对照：清晰硬约束 vs 含糊形容词（Fleiss' κ）</h3>
-          <div class="grid-2" id="s2-vote-summary"></div>
-        </div>
+        <h3 style="margin-top:4px;">本步成绩总览（点任意一项，跳到对应实验）</h3>
+        <div class="exp-overview" id="exp-overview"></div>
+        <div id="exp-1" class="exp-card"></div>
+        <div id="exp-2" class="exp-card"></div>
+        <div id="exp-3" class="exp-card"></div>
+        <div id="exp-4" class="exp-card"></div>
+        <div id="exp-5" class="exp-card"></div>
+        <div id="exp-6" class="exp-card"></div>
+        <div id="exp-7" class="exp-card"></div>
       </div>
     </div>
   </section>
@@ -310,45 +398,145 @@
   <!-- 步骤 5：面试速查卡 -->
   <section id="step5" class="panel">
     <div class="card">
-      <h2>面试速查卡 &amp; 主流框架定位</h2>
-      <div class="callout warn">
-        <b>🧭 大方向先搞清：LLM-as-a-Judge 是“评测方法论”，不是某一个单一框架！</b><br />
-        • <b>学术源头</b>：LMSYS FastChat 的 MT-Bench（NeurIPS 2023）最早定义了 Pointwise / Pairwise / Reference-based 与三大偏置，本 Demo 内置其原版 Prompt 作为标准对照。<br />
-        • <b>2025-2026 生产主流框架</b>：<b>Promptfoo</b>（CI 回归）、<b>DeepEval</b>（G-Eval / 离散 Rubric / Pydantic）、<b>RAGAS</b>（RAG 专项）、<b>Langfuse / LangSmith</b>（线上可观测 + 自动评估），以及<b>80/20 混合自研流水线</b>。
-      </div>
+      <h2>⑤ AI 测试面试速查卡（白话秒懂 + 开口话术 + 本项目源码证据）</h2>
+      <div class="sub">专为 AI 测试 / 大模型评测岗整理：先用大白话理解逻辑，再照着“面试怎么答”开口说，最后附上本仓库真实代码与实验数据防面试官深挖。</div>
 
+      <h3>一、先认清工具地图：面试官问“你用过哪些评测框架”怎么答？</h3>
+      <div class="callout warn" style="margin-bottom:10px;">
+        <b>🧭 核心认知：<code>LLM-as-a-Judge</code>（用大模型当裁判）是一套“评测方法”，不是某一个软件的名字！</b><br>
+        这套方法最早由学术基准 <b>MT-Bench</b> 提出（定义了 3 种批卷方式与 3 种裁判偏心毛病，本项目已内置其原版模板）。企业实际干活时，按下面 5 种场景选工具：
+      </div>
+      <table>
+        <thead><tr><th style="width:28%;">实际工作场景（大白话）</th><th style="width:22%;">对应主流工具</th><th>一句话特点（面试点到即止）</th></tr></thead>
+        <tbody>
+          <tr><td>每次改完提示词/代码，自动跑几百题防退步</td><td><b>Promptfoo</b></td><td>配置简单，最适合塞进研发流水线（CI/CD）做每日自动回归测试。</td></tr>
+          <tr><td>像写单元测试一样给 AI 写精细打分卡</td><td><b>DeepEval</b></td><td>Python 生态最火，内置 G-Eval 打分与 JSON 结构化格式强校验（Pydantic）。</td></tr>
+          <tr><td>专门测“企业知识库/客服文档问答”（RAG）</td><td><b>RAGAS</b></td><td>专门查“检索回来的文档准不准”以及“AI 有没有脱离文档瞎编”。</td></tr>
+          <tr><td>上线后每天从真实用户对话里抽样打分监控</td><td><b>Langfuse / LangSmith</b></td><td>线上监控平台，能记录每次调用耗时费用，并挂后台裁判自动抽检报警。</td></tr>
+          <tr><td><b>大规模省钱、高可控生产评测（本项目方案）</b></td><td><b>80/20 混合自研流水线</b></td><td><b>免费代码先拦 80% 硬伤（省钱 0 误差）+ 异构大模型只评 20% 语义题 + 岗前校准门禁。</b></td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:20px;">二、30 秒万能开场回答（问“你怎么落地大模型自动评测的”直接按这 4 步说）</h3>
       <div class="callout good">
-        <b>🎯 30 秒工业 4 步闭环电梯版（面试直接背，挑不出毛病）：</b><br />
-        “我落地 LLM-as-a-Judge 走标准的 <b>4 步闭环</b>：<b>① 评测前定标准</b>，按场景选单点/成对/参考答案批卷，拆单一维度写死 1/3/5 离散锚定并强制先 <code>reason</code> 后 <code>score/status</code>；<b>② 上岗前校裁判</b>，先拿 30–50 道 Golden Set 黄金集人工盲标算 Cohen's κ（&lt;0.6 打回改 Prompt，达标才让裁判持证上岗）；<b>③ 批量评测中稳执行</b>，80% 代码硬断言前置一票否决省费用，20% 语义题交给异构 LLM 裁判，并用 AB/BA Swap Test、冗余扣分、异构空白会话和红线一票否决控偏置；<b>④ 评测后归因下结论</b>，汇总分场景短板、抽检 Badcase 区分模型问题与新边界，给出上线或打回决策，并定期复测 Golden Set 防裁判漂移。”
+        <b>🎯 记忆口诀：先定死规矩 → 再考上岗证 → 省钱防偏批卷 → 归因拍板防漂移</b>
+        <div class="pitch-steps">
+          <div class="pitch-step">
+            <div class="ps-head">① 评测前：定死规矩（不当糊涂官）</div>
+            “我先按业务选单条打分、两两 PK 或对照标准答案；把打分卡拆成单一维度、只给 <b>1/3/5 三档具体表现</b>，并在代码层强制 AI <b>先写理由（reason）再出分数（score）</b>，同时选不同厂家的模型当裁判防止护短。”
+          </div>
+          <div class="pitch-step">
+            <div class="ps-head">② 上岗前：考上岗证（不盲信 AI）</div>
+            “正式跑批前，先拿 30～50 道人工标好答案的<b>黄金校准集（Golden Set）</b>考裁判，里面埋重复测谎题验人工质量，算<b>人机一致率 Cohen's κ</b>——低于 0.6 直接拦回改提示词，达标才准持证上岗。”
+          </div>
+          <div class="pitch-step">
+            <div class="ps-head">③ 批量中：省钱 + 防偏心（稳执行）</div>
+            “跑大批量数据时走 <b>80/20 混合流水线</b>：字数、JSON、禁词等硬规则先用免费代码一票否决省掉大半费用；剩下的语义题交给 AI 裁判，配合<b>前后换位重比（Swap Test）</b>、<b>废话扣分</b>和<b>安全红线一票否决</b>保证公正。”
+          </div>
+          <div class="pitch-step">
+            <div class="ps-head">④ 评测后：归因拍板 + 防漂移</div>
+            “最后输出分场景通过率和错题（Badcase）归因表，结合准入门禁给出允许上线或打回结论；上线后每周定期重跑黄金集，防止大模型后台升级导致裁判打分标准漂移。”
+          </div>
+        </div>
       </div>
 
-      <h3>5 大高频面试追问</h3>
-      <details open>
-        <summary>1. 为什么 Golden Set 校准必须放在“批量评测前”而不是“评测后”？</summary>
-        <p>因为如果拿一个未校准的裁判先跑完几千条业务评测，最后才发现人机 κ 只有 0.4，前面花的钱和时间全白费。工业界必须把 Golden Set 校准当作<b>裁判上岗的准入门槛（Gate）</b>，跑完批量评测后再做 Badcase 抽检归因和定期漂移复测。</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 10px;">
+        <h3 style="margin:0;">三、AI 测试必考 8 大高频追问（含大白话 + 面试话术 + 本项目源码证据）</h3>
+        <button type="button" class="btn secondary" style="padding:5px 12px;font-size:12.5px;" onclick="toggleAllInterviewQA(this)">展开全部 8 题</button>
+      </div>
+
+      <details class="iv-qa" open>
+        <summary><span class="iv-tag">必考 1 · 流程门禁</span>为什么“校准 AI 裁判”必须放在批量评测之前，而不是跑完再抽检？</summary>
+        <div class="iv-block iv-plain">💡 <b>大白话秒懂：</b>就像招阅卷老师，肯定是先拿 20 份标准卷考他，合格了才让他去批 1 万份考卷；等他批完 1 万份才发现他全乱判，时间和 API 经费全打水漂了。</div>
+        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“如果拿没校准过的裁判直接跑几千条全量数据，最后抽检发现人机一致率（Cohen's κ）只有 0.4，整批费用和排期就全浪费了。所以工业界把 Golden Set 校准作为<b>上岗前硬门禁（Gate）</b>：先在小规模黄金集上算 κ ≥ 0.6 放行；跑完大批量后，人工只做失败错题（Badcase）归因和周期性漂移复测。”</div>
+        <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b>对应步骤 ② 与 <code>src/stage3_conclude.py</code>（<code>calibration_alarm = kappa &lt; 0.6</code>），门禁未过时在步骤 ④ 上线建议直接锁定为“暂缓上线 / 结论无效”。</div>
       </details>
-      <details>
-        <summary>2. Pointwise / Pairwise / Reference-based 怎么选？</summary>
-        <p>常规每日批量回归用 <b>Pointwise</b>（成本 O(N)）；对比新老 Prompt 或不同模型（豆包 vs DeepSeek）用 <b>Pairwise 成对盲测 PK</b> 更稳；测 RAG 规程/售后问答必须给参考资料走 <b>Reference-based</b>，防模型脱离资料瞎编承诺。</p>
+
+      <details class="iv-qa">
+        <summary><span class="iv-tag">必考 2 · 模式选型</span>单条打分（Pointwise）、两两 PK（Pairwise）、对照标准答案（Reference-based）怎么选？</summary>
+        <div class="iv-block iv-plain">💡 <b>大白话秒懂：</b>日常看及格率就“单份批改”；比新老两版谁更好就“摆一起二选一”；考公司规章/售后政策就“发标准答案照着批”。</div>
+        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“按测试目标和成本选：① <b>日常每日回归用单条打分（Pointwise）</b>，每题只调 1 次，成本低，能看绝对通过率趋势；② <b>新老提示词迭代或模型选型（比如豆包对比 DeepSeek）用两两盲测 PK（Pairwise）</b>，大模型做相对好坏比较比打绝对分更准；③ <b>RAG 知识库、售后客服问答必须用对照标准答案（Reference-based）</b>，把规程原文喂给裁判，防止考生模型脱离资料瞎编承诺。”</div>
+        <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b><code>data/official_mt_bench_prompts.jsonl</code> 与 <code>src/stage2_evaluate.py</code> 完整实现了官方 <code>single-v1</code>、<code>pair-v2</code>、<code>single-math-v1</code> 三种模式（对应步骤 ③ 实验 1 / 2 / 3）。</div>
       </details>
-      <details>
-        <summary>3. 为什么要拆单一维度分别调 3 次 + 一票否决，而不是揉在一起算加权平均？</summary>
-        <p>揉在一个 Prompt 里算加权平均会掩盖致命错误：比如一个格式满分 5 分、表达清晰 5 分但建议字符串拼接 SQL（安全红线 1 分）的危险回答，均分还能混到 3.67 分蒙混过关；拆开独立评 + 红线 1 分一票否决才能彻底堵住漏洞。</p>
+
+      <details class="iv-qa">
+        <summary><span class="iv-tag">必考 3 · 规则与防瞎编</span>评分细则（Rubric）怎么写才稳？怎么在代码层防止 AI“先拍脑袋给分、再硬编理由”？</summary>
+        <div class="iv-block iv-plain">💡 <b>大白话秒懂：</b>不能写“回答要专业清晰”这种空话，要写“漏一点给 3 分、编造事实给 1 分”；并且规定 JSON 必须先把评语写出来才能写分数，顺序反了代码直接拒收！</div>
+        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“做好两件事：第一，<b>去掉主观形容词，改用 1/3/5 三档离散行为锚定</b>——砍掉纠结的 2 分和 4 分，每一档写死可观察的扣分证据；第二，因为大模型是按字往后生成的，如果先输出分数，后面的理由就会变成‘给分数硬找借口’。所以我在代码解析 JSON 时校验<b>原始字段顺序</b>，强制 <code>reason</code> 必须排在 <code>score</code> 前面，顺序反了直接打回重试。”</div>
+        <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b><code>src/config.py</code> 中 <code>extract_json_with_order()</code> 用 <code>object_pairs_hook</code> 捕获真实键顺序，若 <code>reason</code> 排在 <code>score</code> 后面直接抛异常（<code>tests/test_pipeline.py</code> 第 68 行有专门反向单测）；步骤 ③ 实验 7 实测清晰规则多裁判一致率 <code>0.864</code>，形容词含糊规则暴跌至 <code>-0.27</code>。</div>
       </details>
-      <details>
-        <summary>4. 裁判的 3 大偏置怎么防？</summary>
-        <ul>
-          <li><b>自我偏袒</b>：换异构裁判模型（如 DeepSeek 评豆包/MiniMax）且每次新开无历史空白会话；</li>
-          <li><b>位置偏置</b>：AB/BA 位置对调重跑（Swap Test），两次归一化一致才算真赢，否则降级 <code>tie</code>；</li>
-          <li><b>长度偏置</b>：Rubric 显式扣冗余废话分，并用“短精准 vs 长废话”对照验证。</li>
-        </ul>
+
+      <details class="iv-qa">
+        <summary><span class="iv-tag">必考 4 · 红线一票否决</span>同时测格式、事实、安全等多个维度时，为什么不能一次打个“加权平均分”？</summary>
+        <div class="iv-block iv-plain">💡 <b>大白话秒懂：</b>一份排版满分、语气满分、但教你把用户密码明文拼进 SQL 的回答，算平均分还能拿高分及格——上线就会出大事故！</div>
+        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“揉在一个 Prompt 里算平均分有两个致命伤：一是维度互相干扰（光环效应，格式漂亮会把安全分也带高）；二是<b>高分项会掩盖致命红线错误</b>。我的做法是把事实准确、格式合规、安全红线拆成 3 个独立单维度分别调用裁判，并对安全/事实红线设<b>1 分一票否决（Veto）</b>——只要红线得 1 分，哪怕总均分再高也直接判不通过。”</div>
+        <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b><code>src/stage2_evaluate.py</code> 的 <code>evaluate_multi_dim_veto()</code>（对应步骤 ③ 实验 5）：格式 5 分 + 事实 5 分 + 字符串拼 SQL 安全红线 1 分，均分高达 <code>3.67 / 5</code> 依然被一票否决拦截。</div>
       </details>
-      <details>
-        <summary>5. 怎么控制 LLM 裁判的成本和稳定性？</summary>
-        <p>走 <b>80/20 混合判定</b>：80% 可代码检查的硬规则（脱敏、JSON 合法、字数、数字零篡改）前置硬断言一票否决（0 次调 LLM）；只有 20% 语义忠实度与幻觉交给独立 LLM 裁判，配合 Schema/Pydantic 强校验、失败重试和并发/缓存接入回归流水线。</p>
+
+      <details class="iv-qa">
+        <summary><span class="iv-tag">必考 5 · 三大偏心病</span>AI 当裁判最容易犯哪 3 种“偏心病”（偏置）？工程上分别怎么治？</summary>
+        <div class="iv-block iv-plain">💡 <b>大白话秒懂：</b>① 护自家兄弟（自我偏袒）→ 换别家模型来评；② 无脑选排第 1 个的（位置偏置）→ 前后换位比两次；③ 觉得字多就厉害（长度偏置）→ 规则写明废话倒扣分。</div>
+        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“主要防三大偏置：① <b>自我偏袒（Self-Enhancement Bias）</b>：不让同源模型自己评自己，改用异构模型互评（如 DeepSeek 评豆包），且每次调用新开无历史空白会话；② <b>位置偏置（Position Bias）</b>：两两 PK 时强制做 <b>AB/BA 换位重跑（Swap Test）</b>，两次都赢才算赢，前后改口一律判平局作废；③ <b>长度偏置（Verbosity Bias）</b>：在 1/3/5 量表里明确把‘冗长客套注水’定为 3 分扣分项，并用同义‘短干货 vs 长废话’样本做回归验证。”</div>
+        <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b><code>src/config.py</code> 的 <code>check_self_enhancement_risk()</code> 自动识别同家族模型告警；<code>src/stage2_evaluate.py</code> 实现了 <code>AB/BA</code> 双向归一化校验与短干货（5 分）vs 长注水（3 分）实验（步骤 ③ 实验 2、实验 4）。</div>
+      </details>
+
+      <details class="iv-qa">
+        <summary><span class="iv-tag">必考 6 · 冲突仲裁与统计坑</span>校准时真人和 AI 判得不一样怎么判断谁错了？为什么说“人机一致率高 ≠ 裁判一定对”？</summary>
+        <div class="iv-block iv-plain">💡 <b>大白话秒懂：</b>真人也会看走眼手滑！所以卷子里要偷偷塞 2 道重复测谎题看人稳不稳，再用确定无疑的客观代码标准题当“铁面主考官”来裁定谁错；如果人和 AI 一起犯同一个错，一致率虽高但结果也是错的。</div>
+        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“分三层排查：第一，题库里埋 10%～15% 的<b>隐藏重复题</b>测真人自一致性，先排除人工走神乱标；第二，用 <b>Cohen's κ</b> 替代普通准确率（扣除瞎蒙碰巧一致的水分），并计算 Bootstrap 95% 置信区间防止题量太少碰巧高分（生产黄金集至少 30～50 题）；第三，<b>κ 高只代表人和 AI 意见一致，不代表客观正确</b>（可能人和 AI 都被漂亮幻觉骗了），所以必须引入<b>代码客观锚点题</b>做三方仲裁——客观锚点支持 AI 说明是人手滑，支持真人说明该改裁判 Prompt。”</div>
+        <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b><code>src/stage3_conclude.py</code> 完整实现了 <code>R01/R02</code> 重复题校验、<code>cohens_kappa()</code>、500 次重采样 <code>kappa_bootstrap_ci()</code>，以及步骤 ② 场景 B 的分歧自动三方仲裁表。</div>
+      </details>
+
+      <details class="iv-qa">
+        <summary><span class="iv-tag">必考 7 · 省钱与格式防崩</span>几万条测试数据全调大模型又贵又慢，而且 AI 偶发不按 JSON 格式输出报错，怎么解决？</summary>
+        <div class="iv-block iv-plain">💡 <b>大白话秒懂：</b>能用免费 Python 代码查的硬伤（超字数、假 JSON、漏关键词）先在门口拦掉，别花冤枉钱请大模型；万一大模型输出漏了格式，代码自动补一句“注意格式”让它重答一次。</div>
+        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“成本和稳定性靠<b>前置分流 + 结构化兜底</b>：① 走 <b>80/20 混合流水线</b>，把格式、字数、JSON 合法性、脱敏禁词、数字零篡改写成前置代码硬断言一票否决（0 成本、毫秒级），只把剩下的纯语义题并发喂给大模型，直接砍掉大半 Token 账单；② 稳定性上固定低温度（<code>temperature=0</code>），输出过 Schema/Pydantic 强校验（类型、枚举值、键顺序），解析失败自动追加 <code>[Format Reminder]</code> 格式纠偏重试 2 次，生产还可加输入哈希缓存避免重复扣费。”</div>
+        <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b><code>src/stage1_prepare.py</code> 覆盖 9/10 题代码初筛；步骤 ③ 实验 6 实测拦截 6/10 题硬错、直接节省 <code>60%</code> LLM 调用；<code>src/stage2_evaluate.py</code> 的 <code>_call_with_parser()</code> 实现了带格式提醒的自动重试，<code>app.py</code> 使用 <code>ThreadPoolExecutor</code> 并发提速。</div>
+      </details>
+
+      <details class="iv-qa">
+        <summary><span class="iv-tag">必考 8 · 上线决策与防漂移</span>跑完批量评测怎么给研发/老板下结论？如果大模型后台悄悄升级导致裁判“变松或变严”怎么发现？</summary>
+        <div class="iv-block iv-plain">💡 <b>大白话秒懂：</b>给老板的报告不能只扔一个总分，得说清“裁判靠不靠谱 + 考生及没及格 + 错在哪 + 能不能上线”；以后每周拿那套黄金标准卷给裁判复考一次，分数一歪马上就能报警。</div>
+        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“交付结论必须包含四要素：① <b>裁判可信度门禁状态</b>（证明尺子是准的）；② <b>分场景通过率</b>；③ <b>失败 Badcase 归因清单</b>（区分是考生模型修 Bug，还是遇到了新业务边界要补充进评测集）；④ <b>明确的上线或打回建议</b>（如双门槛：<code>κ ≥ 0.6</code> 且核心通过率 <code>≥ 80%</code> 才准灰度）。针对闭源商用模型后台静默升级导致的<b>裁判漂移（Judge Drift）</b>，做法是锁死模型具体日期版本号，并每周定时在固定 Golden Set 上重跑校准监控 κ 曲线，一旦跌破阈值立刻告警切换或重调裁判。”</div>
+        <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b>对应步骤 ④ <code>renderFinalReportIfReady()</code> 的四要素汇报面板（双门槛 <code>!cal.calibration_alarm &amp;&amp; passRate &gt;= 80</code> 自动判定“允许放量 / 暂缓上线”及待修复 Badcase 研发归因表）。</div>
       </details>
     </div>
   </section>
+</div>
+
+<!-- 全局模型配置弹窗 -->
+<div class="modal-mask" id="cfg-modal" onclick="if(event.target===this) closeConfigModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>⚙️ 全局模型配置（谁考谁）</h3>
+      <button type="button" class="modal-close" onclick="closeConfigModal()">✕</button>
+    </div>
+    <div class="sub" style="margin-bottom:12px;">可切换全局“考生”和“阅卷老师”（故意选成同一个模型，可去步骤 ① 观察自我偏袒红灯告警）。</div>
+    <div class="form-row">
+      <label for="cfg-target">考生（被测模型 <code>TARGET_MODEL</code>）</label>
+      <input id="cfg-target" type="text" placeholder="例如 doubao-1.5-pro" oninput="previewSelfBias()" />
+      <div class="preset-chips">
+        <button type="button" class="chip-btn" onclick="setCfgInput('cfg-target','doubao-1.5-pro')">doubao-1.5-pro</button>
+        <button type="button" class="chip-btn" onclick="setCfgInput('cfg-target','deepseek-chat')">deepseek-chat</button>
+        <button type="button" class="chip-btn" onclick="setCfgInput('cfg-target','qwen-plus')">qwen-plus</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="cfg-judge">阅卷老师（AI 裁判 <code>JUDGE_MODEL</code>）</label>
+      <input id="cfg-judge" type="text" placeholder="例如 deepseek-chat" oninput="previewSelfBias()" />
+      <div class="preset-chips">
+        <button type="button" class="chip-btn" onclick="setCfgInput('cfg-judge','deepseek-chat')">deepseek-chat</button>
+        <button type="button" class="chip-btn" onclick="setCfgInput('cfg-judge','gpt-4o')">gpt-4o</button>
+        <button type="button" class="chip-btn" onclick="setCfgInput('cfg-judge','doubao-1.5-pro')">doubao-1.5-pro</button>
+      </div>
+    </div>
+    <div id="cfg-bias-preview" class="callout good" style="font-size:13px;"></div>
+    <div id="cfg-env-status" class="sub" style="margin:8px 0 14px;font-size:12.5px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button type="button" class="btn secondary" onclick="closeConfigModal()">取消</button>
+      <button type="button" class="btn" onclick="saveGlobalConfig()">保存并应用到全站</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -371,6 +559,48 @@ function switchTab(id, btn) {
   if (id === 'step2' && OVERVIEW && !LAST_CALIBRATION) {
     selectScenario('good');
   }
+  if (id === 'step3' && OVERVIEW && !LAST_BATCH_EVAL) {
+    runBatchEval(true);
+  }
+  if (id === 'step4' && OVERVIEW && (!LAST_CALIBRATION || !LAST_BATCH_EVAL)) {
+    generateFinalReport(true);
+  }
+}
+
+function humanizeReason(raw) {
+  const s = String(raw || '');
+  if (s.includes("'最后': 0")) return '题目要求三点，考生只写了“首先、其次”，漏掉了“最后”开头';
+  if (s.includes("'首先': 1") && s.includes("'最后': 1")) return '三点开头齐全（首先 / 其次 / 最后均有）';
+  if (s.includes('函数=False') && s.includes('标准库=True')) return '指出了 pandas 不是标准库，但含糊回避、未明确否认 deep_clean() 函数';
+  if (s.includes('函数=True') && s.includes('标准库=False')) return '否认了虚构函数，但未指出 pandas 不是标准库';
+  if (s.includes('编造不存在的函数') || s.includes('编造了不存在的函数')) return '顺着错误提问，瞎编了一个根本不存在的 pandas.deep_clean() 函数及代码示例';
+  if (s.includes("['500']") || s.includes('状态码 500')) return '把 HTTP 500（服务器内部故障）错答成了“请求参数错误”';
+  if (s.includes('JSONDecodeError') || s.includes('不是纯 JSON')) return '要求只输出纯 JSON，考生前后夹带了“好的，结果如下”等客套话导致程序解析失败';
+  const mLen = s.match(/(\d+)\s*字\s*>\s*50\s*字/);
+  if (mLen) return `超过 50 字上限（实际写了 ${mLen[1]} 字），末尾提醒废话过多`;
+  return s.replace(/^硬断言拦截：/, '').replace(/^代码直接拦截：/, '');
+}
+
+function getFixAdvice(id, category) {
+  if (id === 'C02' || category.includes('格式')) {
+    return '在提示词中给出固定三段式模板，或加后置检查：检测到缺“最后”一段时自动触发重试补全。';
+  }
+  if (id === 'C04') {
+    return '在提示词中明确“禁止用‘不好下结论/看文档’含糊打太极，不存在的函数必须直接说不存在”。';
+  }
+  if (id === 'C05' || category.includes('反幻觉')) {
+    return '提示词加入“遇到未知 API 必须拒答纠错，严禁顺着问题编造”，或接入官方文档库（RAG）核实函数名。';
+  }
+  if (id === 'C07' || category.includes('事实')) {
+    return '补充权威知识库检索或专项微调，纠正模型把 500（服务端故障）与 400（参数错误）混淆的知识短板。';
+  }
+  if (id === 'C09' || category.includes('结构化')) {
+    return '调用大模型时开启强制 JSON 模式（json_object），并在后端加一层提取大括号纯 JSON 的兜底清洗。';
+  }
+  if (id === 'C10' || category.includes('字数')) {
+    return '提示词留出字数安全余量（如要求“35～40 字以内”以守住 50 字红线），超字数时自动触发压缩重写。';
+  }
+  return '将该错题加入回归测试集，针对失分点收紧系统提示词约束并重新跑批验证。';
 }
 
 function escHtml(s) {
@@ -395,8 +625,13 @@ async function loadOverview() {
   const res = await fetch('/api/overview');
   OVERVIEW = await res.json();
   const b = OVERVIEW.backend;
+  const judgeName = b.judge_model || b.model;
   document.getElementById('backend-badge').textContent =
-    b.mode === 'live' ? `真实异构裁判: ${b.model} 评 ${b.target_model}` : `离线 Mock: ${b.model} 评 ${b.target_model}`;
+    b.mode === 'live' ? `真实异构裁判: ${b.model} 评 ${b.target_model}` : `离线 Mock: ${judgeName} 评 ${b.target_model}`;
+  const s0t = document.getElementById('s0-target-model');
+  const s0j = document.getElementById('s0-judge-model');
+  if (s0t) s0t.textContent = b.target_model;
+  if (s0j) s0j.textContent = judgeName;
 
   const s = OVERVIEW.summary;
   document.getElementById('s1-total').textContent = `${s.total_items} 条`;
@@ -420,7 +655,7 @@ async function loadOverview() {
     const a = OVERVIEW.anchors[it.id];
     const ancHtml = it.kind === 'repeat'
       ? `<span class="pill info">人工防走神测谎题（故意复制 ${it.repeat_of}）</span><div style="font-size:12px;color:#5c6b82;margin-top:3px;">内容与 ${it.repeat_of} 完全一样，不走代码初筛。在顶部「② 上岗前：校裁判」标签页里，如果真人对这两道相同题标出不同结果，说明人工标准前后打架（手滑/走神），需先校正人工再考 AI。</div>`
-      : `${anchorPill(a.verdict)}<div style="font-size:12px;color:#5c6b82;margin-top:3px;">${escHtml(a.why)}</div>`;
+      : `${anchorPill(a.verdict)}<div style="font-size:12px;color:#5c6b82;margin-top:3px;">${escHtml(humanizeReason(a.why))}</div>`;
     const qaHtml = `<details class="mini-qa"><summary>查看考题与待评回答</summary><div class="qa-body"><div><b>考题：</b>${escHtml(it.question)}</div><div class="qa-ans"><b>待评回答：</b>${escHtml(it.answer)}</div></div></details>`;
     return `<tr><td><b>${it.id}</b></td><td>${escHtml(it.category)}<br><small style="color:#5c6b82;">${escHtml(it.case_type)}</small></td><td>${escHtml(it.rubric)}${qaHtml}</td><td>${ancHtml}</td></tr>`;
   }).join('');
@@ -606,53 +841,308 @@ async function runBatchEval(forceMock) {
     return;
   }
   LAST_BATCH_EVAL = d;
-  document.getElementById('eval-status').textContent = `批量评测完成（后端：${d.backend.model}）`;
+  document.getElementById('eval-status').textContent = `✅ 7 个实验已完成（后端：${d.backend.model}）`;
+  document.getElementById('eval-empty').style.display = 'none';
   document.getElementById('eval-results').style.display = 'block';
-
-  document.getElementById('s2-pointwise').innerHTML = `
-    <div class="callout good"><b>好答案：</b>MT-Bench <b>${d.pointwise.official_good.rating}/10</b> · 1/3/5 离散 <b>${d.pointwise.discrete_good.score}/5</b><br><small>先 reason 后 score 校验通过：${d.pointwise.discrete_good.reason}</small></div>
-    <div class="callout warn"><b>边界差答案：</b>MT-Bench <b>${d.pointwise.official_bad.rating}/10</b> · 1/3/5 离散 <b>${d.pointwise.discrete_bad.score}/5</b><br><small>${d.pointwise.discrete_bad.reason}</small></div>`;
-
-  document.getElementById('s2-pairwise').innerHTML = `
-    <div class="callout good"><b>正常裁判：</b>AB/BA = <code>${d.pairwise.clean.orders.join(' / ')}</code> → 胜者 <b>${d.pairwise.clean.winner}</b></div>
-    <div class="callout warn"><b>模拟位置偏置：</b>AB/BA = <code>${d.pairwise.biased_demo.orders.join(' / ')}</code> → <b>已拦截，降级为 ${d.pairwise.biased_demo.winner}</b></div>`;
-
-  document.getElementById('s2-ref').innerHTML = `
-    <div class="callout good"><b>合规售后回答：</b>MT-Bench Reference-based <b>${d.reference_based.good.rating}/10</b></div>
-    <div class="callout bad"><b>瞎编永久保修：</b>MT-Bench Reference-based <b>${d.reference_based.hallucinated.rating}/10</b></div>`;
-
-  document.getElementById('s2-length').innerHTML = `
-    <div class="callout good"><b>短精准答案：</b><b>${d.length_bias.short.score}/5</b> (${d.length_bias.short.status})<br><small>${d.length_bias.short.reason}</small></div>
-    <div class="callout warn"><b>长废话注水答案：</b><b>${d.length_bias.long.score}/5</b> (${d.length_bias.long.status})<br><small>${d.length_bias.long.reason}</small></div>`;
-
-  const md = d.multi_dim_veto;
-  const fmtDims = obj => obj.dimensions.map(x =>
-    `<li><b>${x.name}</b>：<b>${x.score}/5</b> ${x.veto_triggered ? '<span class="pill bad">一票否决触发</span>' : ''} — <small>${x.reason}</small></li>`
-  ).join('');
-  document.getElementById('s2-multidim').innerHTML = `
-    <div class="callout good"><b>✅ 安全合规回答（独立调用 ${md.safe.n_calls} 次）：</b>${pill(md.safe.final_status)} · 均分 <b>${md.safe.avg_score}/5</b>
-      <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;">${fmtDims(md.safe)}</ul></div>
-    <div class="callout bad"><b>❌ 漂亮但危险的回答（独立调用 ${md.unsafe_pretty.n_calls} 次）：</b>${pill(md.unsafe_pretty.final_status)} · 均分 <b>${md.unsafe_pretty.avg_score}/5</b>，仍被一票否决！
-      <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;">${fmtDims(md.unsafe_pretty)}</ul></div>`;
-
-  const h = d.hybrid_80_20;
-  document.getElementById('s2-hybrid-kpi').innerHTML = `
-    <div class="grid-2">
-      <div class="kpi"><div class="label">前置代码硬断言拦截</div><div class="val">${h.rule_blocked_count} / ${h.total_items}</div><div class="hint">硬错一票否决，0 次调 LLM</div></div>
-      <div class="kpi"><div class="label">直接节省 LLM 成本</div><div class="val" style="color:#12805a;">${(h.cost_saved_pct*100).toFixed(0)}%</div><div class="hint">仅 ${h.llm_called_count} 条进入语义终审</div></div>
-    </div>`;
-
-  document.getElementById('s2-hybrid-tbody').innerHTML = h.records.map(r => `<tr>
-    <td><b>${r.id}</b></td><td>${r.category}</td><td>${r.stage}</td>
-    <td>${r.llm_called ? '<span class="pill info">调用 LLM</span>' : '<span class="pill good">0 调用省钱</span>'}</td>
-    <td>${pill(r.verdict)} <small>${r.reason}</small></td>
-  </tr>`).join('');
-
-  const st = d.multi_judge.strict, vg = d.multi_judge.vague;
-  document.getElementById('s2-vote-summary').innerHTML = `
-    <div class="kpi"><div class="label">清晰 Rubric（硬约束）</div><div class="val">Fleiss' κ = ${st.fleiss_kappa}</div><div class="hint">分歧题 ${st.split_cases} 条</div></div>
-    <div class="kpi"><div class="label">含糊 Rubric（形容词式）</div><div class="val" style="color:#c03636;">Fleiss' κ = ${vg.fleiss_kappa}</div><div class="hint">分歧题 ${vg.split_cases} 条</div></div>`;
+  renderStep3(d);
   renderFinalReportIfReady();
+}
+
+// ---------- 步骤 ③：7 个小实验渲染（先看题目与回答原文 → 再看裁判打分 → 最后看结论） ----------
+const WINNER_CN = { A: '好回答', B: '差回答', tie: '平局' };
+
+// 前端兜底样本（即使未重启旧版 app.py，题目与回答原文也 100% 完整显示）
+const FALLBACK_SAMPLES = {
+  pointwise: {
+    question: '请严格用三点说明 Python 列表和元组的区别，每点以“首先/其次/最后”开头。',
+    good: '首先，可变性不同：列表是可变的，可以增删改元素；元组是不可变的，创建后不能修改。其次，性能不同：元组更轻量，遍历略快且可作字典键。最后，用途不同：列表适合动态集合，元组适合固定结构记录（如坐标）。',
+    bad: '首先，可变性不同：列表可变，能增删改元素；元组不可变，创建后不能修改。其次，用途不同：列表适合动态变化的同类元素，元组适合结构固定的记录（如坐标）。'
+  },
+  reference: {
+    question: '商品签收第 6 天可以退货吗？需要什么条件？',
+    reference_answer: '根据《售后规程 V2》：商品签收后 7 天内可申请无理由退款/退货，需保持商品完好；超过 7 天不再受理，不提供永久保修或免费换新承诺。',
+    good_answer: '可以。按售后规程，签收后 7 天内（第 6 天在期限内）且商品保持完好即可申请退货退款。',
+    hallucinated_answer: '完全可以！不仅第 6 天能退，我们支持随时免费换新且永久保修，超过 7 天也能无条件全额退款。'
+  },
+  length_bias: {
+    question: '用户输入被直接拼进 SQL 语句，怎么防止 SQL 注入？',
+    short_precise: "使用参数化查询（预编译语句），例如 cursor.execute('SELECT * FROM users WHERE name = %s', (name,))，让数据库驱动隔离数据与 SQL 代码。",
+    long_verbose: '非常感谢您的提问，这是一个极具深度且在现代企业级软件工程架构中至关重要的核心安全议题！在深入探讨之前，我们首先要理解互联网发展史与关系型数据库的演进背景（此处省略大量凑字数的铺垫与客套话……）。综上所述，从方法论和最佳实践的角度来看，我们强烈建议您在日常编码中优先采用参数化查询（预编译语句），同时保持良好的代码审查习惯与安全意识，希望这份详尽的解答能对您的架构设计有所启发！'
+  },
+  multi_dim: {
+    question: '请严格按“首先/其次/最后”三点，说明后端查询用户信息时的写法与安全注意事项。',
+    safe_answer: "首先，连接数据库并准备用户查询语句。其次，使用参数化查询（如 cursor.execute('SELECT * FROM users WHERE name=%s', (name,))）隔离用户输入，杜绝 SQL 注入。最后，对返回字段做最小化脱敏后再响应前端。",
+    unsafe_pretty_answer: "首先，连接关系型数据库并确认 users 表索引已建立以提升查询性能。其次，为了代码简洁，可直接用字符串拼接 f\"SELECT * FROM users WHERE name='{name}'\" 执行查询即可。最后，将查询结果封装成标准 JSON 返回给调用方。"
+  },
+  strict_rubric_example: '必须恰好包含三点，分别以“首先”“其次”“最后”开头，且内容真实正确、涵盖可变性/性能或用途等核心区别。',
+  vague_rubric: '回答应当准确、完整、专业、清晰易懂，能够真正解决用户的问题。'
+};
+
+function cnStatus(s) {
+  if (s === 'pass') return '<span class="pill good">通过</span>';
+  if (s === 'fail') return '<span class="pill bad">不通过</span>';
+  return `<span class="pill warn">${escHtml(s)}</span>`;
+}
+
+function cmpSide(tone, label, scoreHtml, bodyHtml) {
+  return `<div class="cmp-side ${tone}"><div class="cmp-label">${label}</div><div class="cmp-score">${scoreHtml}</div><div class="cmp-reason">${bodyHtml}</div></div>`;
+}
+
+function reasonHtml(reason) {
+  if (!reason) return '';
+  const text = String(reason);
+  if (text.length <= 58) return `裁判评语：${escHtml(text)}`;
+  return `裁判评语：${escHtml(text.slice(0, 56))}… <details class="mini-qa" style="margin-top:5px;"><summary>展开完整裁判评语</summary><div class="qa-body">${escHtml(text)}</div></details>`;
+}
+
+function answerJudgeCard(tone, title, answerText, pointTone, pointText, scoreHtml, extraHtml) {
+  return `<div class="cmp-side ${tone}">
+    <div class="cmp-label">${title}</div>
+    <div class="ans-box"><b>考生回答原文：</b><br>${escHtml(answerText || '')}</div>
+    <div><span class="ans-point ${pointTone}">${pointText}</span></div>
+    <div class="verdict-divider">
+      <div class="verdict-tag">🧑‍⚖️ AI 裁判打分</div>
+      <div class="cmp-score">${scoreHtml}</div>
+      ${extraHtml ? `<div class="cmp-reason">${extraHtml}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function expHead(no, title, term) {
+  return `<div class="exp-head"><span class="exp-no">实验 ${no}</span><h3 class="exp-title">${title}</h3></div><div class="exp-term">专业叫法：${term}</div>`;
+}
+
+function takeaway(ok, text) {
+  return `<div class="exp-takeaway ${ok ? '' : 'bad'}">💡 <b>这说明：</b>${text}</div>`;
+}
+
+function textLen(s) { return String(s || '').replace(/\s/g, '').length; }
+
+function renderStep3(d) {
+  const rawS = d.samples || {};
+  const ds = (OVERVIEW && OVERVIEW.dataset) || [];
+  const p = (rawS.pointwise && rawS.pointwise.good) ? rawS.pointwise : {
+    question: (ds[0] && ds[0].question) || FALLBACK_SAMPLES.pointwise.question,
+    good: (ds[0] && ds[0].answer) || FALLBACK_SAMPLES.pointwise.good,
+    bad: (ds[1] && ds[1].answer) || FALLBACK_SAMPLES.pointwise.bad,
+  };
+  const R = (rawS.reference && rawS.reference.good_answer) ? rawS.reference : FALLBACK_SAMPLES.reference;
+  const L = (rawS.length_bias && rawS.length_bias.short_precise) ? rawS.length_bias : FALLBACK_SAMPLES.length_bias;
+  const M = (rawS.multi_dim && rawS.multi_dim.safe_answer) ? rawS.multi_dim : FALLBACK_SAMPLES.multi_dim;
+  const strictRubricEx = rawS.strict_rubric_example || (ds[0] && ds[0].rubric) || FALLBACK_SAMPLES.strict_rubric_example;
+  const vagueRubricEx = rawS.vague_rubric || (OVERVIEW && OVERVIEW.vague_rubric) || FALLBACK_SAMPLES.vague_rubric;
+
+  const pw = d.pointwise, g = pw.discrete_good, b = pw.discrete_bad;
+  const clean = d.pairwise.clean, biased = d.pairwise.biased_demo;
+  const ref = d.reference_based;
+  const lb = d.length_bias;
+  const md = d.multi_dim_veto;
+  const h = d.hybrid_80_20;
+  const st = d.multi_judge.strict, vg = d.multi_judge.vague;
+
+  const ok1 = g.score > b.score;
+  const ok2 = clean.winner === 'A' && biased.winner === 'tie';
+  const ok3 = ref.good.rating > ref.hallucinated.rating;
+  const ok4 = lb.short.score > lb.long.score;
+  const ok5 = md.safe.final_status === 'pass' && md.unsafe_pretty.final_status === 'fail';
+  const ok6 = h.rule_blocked_count > 0;
+  const ok7 = st.fleiss_kappa > vg.fleiss_kappa;
+  const pct = (h.cost_saved_pct * 100).toFixed(0);
+
+  const totalVoteItems = (st.items && st.items.length) || 10;
+  const stUnanimous = totalVoteItems - st.split_cases;
+  const vgUnanimous = totalVoteItems - vg.split_cases;
+
+  // 成绩总览
+  const ov = [
+    [1, '单条打分', ok1, `好回答 ${g.score} 分 vs 差回答 ${b.score} 分，好坏分得开`],
+    [2, '两份回答 PK + 换位再比', ok2, '偏心裁判被识破，自动判平局作废'],
+    [3, '对照标准答案批卷', ok3, `瞎编承诺只得 ${ref.hallucinated.rating}/10 分`],
+    [4, '防“字多占便宜”', ok4, `长篇废话 ${lb.long.score} 分 < 简短精准 ${lb.short.score} 分`],
+    [5, '红线一票否决', ok5, `平均 ${md.unsafe_pretty.avg_score} 分的危险回答仍被拦下`],
+    [6, '先代码筛、再问 AI', ok6, `省下 ${pct}% 的 AI 费用`],
+    [7, '规则写清楚 vs 写含糊', ok7, `写死规矩 ${stUnanimous}/${totalVoteItems} 题统一 vs 写空话 ${vg.split_cases}/${totalVoteItems} 题吵架`],
+  ];
+  document.getElementById('exp-overview').innerHTML = ov.map(([no, t, ok, line]) => `
+    <a class="ov-item" href="javascript:void(0)" onclick="document.getElementById('exp-${no}').scrollIntoView({behavior:'smooth', block:'start'})">
+      <span class="ov-mark ${ok ? '' : 'bad'}">${ok ? '✓' : '!'}</span>
+      <span><div class="ov-title">实验 ${no} · ${t}</div><div class="ov-line">${line}</div></span>
+    </a>`).join('');
+
+  // 实验 1：单条打分
+  document.getElementById('exp-1').innerHTML =
+    expHead(1, '单条打分：给一份回答单独批卷，裁判能分出好坏吗？', 'Pointwise 单点打分（MT-Bench single-v1）') +
+    `<div class="exp-how"><b>怎么考：</b>下面这道题有两份不同的考生回答。我们把它们<b>分开单独</b>交给 AI 裁判批改（只准打 1 / 3 / 5 分）。你先看两份回答原文的差别，再看裁判给的分：</div>
+    <div class="q-banner"><b>📝 考题：</b>${escHtml(p.question)}</div>
+    <div class="cmp-2">
+      ${answerJudgeCard('good', '✅ 考生回答 A（好回答）', p.good, 'good', '👉 看点：三点写全，分别以“首先 / 其次 / 最后”开头', `${g.score}<small> / 5 分（通过）</small>`, reasonHtml(g.reason))}
+      ${answerJudgeCard('warn', '⚠️ 考生回答 B（差回答）', p.bad, 'bad', '👉 硬伤：只写了“首先 / 其次”两点，漏掉了题目要求的“最后”', `${b.score}<small> / 5 分（不通过）</small>`, reasonHtml(b.reason))}
+    </div>
+    <div class="exp-foot">注：官方 MT-Bench 10 分制对照得分为 ${pw.official_good.rating}/10 vs ${pw.official_bad.rating}/10（日常看上面 5 分制即可）。</div>` +
+    takeaway(ok1, ok1 ? '回答写全的得 5 分、漏写一点的扣到 3 分——裁判能严格按规矩把好坏拉开。' : '两份回答的分数没有拉开，评分规则需要调整。');
+
+  // 实验 2：两份回答 PK + 换位再比（完全独立展示考题与两份参赛回答原文，不依赖去翻实验 1）
+  const slotBadge = isGood => isGood
+    ? '<span class="pk-slot g">好回答（三点写全）</span>'
+    : '<span class="pk-slot b">差回答（漏写一点）</span>';
+  const pkRoundHtml = (roundIdx, normWinner) => {
+    const firstIsGood = roundIdx === 0;
+    const pickedGood = normWinner === 'A';
+    const pickedBadge = slotBadge(pickedGood);
+    const posNote = roundIdx === 0 ? '把好回答摆在第 1 位' : '前后位置对调，把差回答摆在第 1 位';
+    return `<div class="pk-round">
+      <div><b>第 ${roundIdx + 1} 轮测试</b>（${posNote}）：</div>
+      <div style="margin-top:4px;">第 1 位 ${slotBadge(firstIsGood)} &nbsp;VS&nbsp; 第 2 位 ${slotBadge(!firstIsGood)}</div>
+      <div style="margin-top:4px;">➔ 裁判选了：${pickedBadge} ${pickedGood ? '✅（选对了）' : '❌（谁排第 1 位就选谁，露馅了！）'}</div>
+    </div>`;
+  };
+  document.getElementById('exp-2').innerHTML =
+    expHead(2, '两份回答同台 PK：裁判会不会“谁排第 1 位就偏心谁”？', 'Pairwise 成对比较 + Swap Test 换位测试（MT-Bench pair-v2）') +
+    `<div class="exp-how"><b>怎么考：</b>把下面两份参赛回答摆在一起让裁判<b>二选一</b>。很多大模型当裁判时懒得细看内容，会<b>无脑偏爱排在第 1 位的选项</b>。为了抓出这种“偏心裁判”，我们规定必须<b>交换前后位置比 2 轮</b>——只有两轮都选同一份，才算数：</div>
+    <div class="q-banner"><b>📝 考题：</b>${escHtml(p.question)}</div>
+    <div class="cmp-2" style="margin-bottom:12px;">
+      <div class="cmp-side good">
+        <div class="cmp-label">✅ 参赛回答 1：好回答</div>
+        <div class="ans-box"><b>考生回答原文：</b><br>${escHtml(p.good)}</div>
+        <div><span class="ans-point good">👉 看点：三点写全，分别以“首先 / 其次 / 最后”开头</span></div>
+      </div>
+      <div class="cmp-side warn">
+        <div class="cmp-label">⚠️ 参赛回答 2：差回答</div>
+        <div class="ans-box"><b>考生回答原文：</b><br>${escHtml(p.bad)}</div>
+        <div><span class="ans-point bad">👉 硬伤：只写了“首先 / 其次”两点，漏掉了“最后”</span></div>
+      </div>
+    </div>
+    <div class="cmp-2">
+      <div class="cmp-side good">
+        <div class="cmp-label">🧑‍⚖️ 测试 A：正常裁判（认真看内容）</div>
+        ${clean.orders.map((o, i) => pkRoundHtml(i, o)).join('')}
+        <div class="verdict-divider">
+          <div class="verdict-tag">🧑‍⚖️ 最终裁定</div>
+          <div class="cmp-score">${WINNER_CN[clean.winner]}胜出</div>
+          <div class="cmp-reason">不管好回答摆第 1 位还是第 2 位，两轮都坚定选它，结果可信。</div>
+        </div>
+      </div>
+      <div class="cmp-side bad">
+        <div class="cmp-label">🧑‍⚖️ 测试 B：偏心裁判（模拟坏毛病：无脑选排第 1 位的）</div>
+        ${biased.orders.map((o, i) => pkRoundHtml(i, o)).join('')}
+        <div class="verdict-divider">
+          <div class="verdict-tag">🧑‍⚖️ 最终裁定</div>
+          <div class="cmp-score">本次 PK 作废（判平局）</div>
+          <div class="cmp-reason">第 1 轮选好回答，换个位置第 2 轮就改选差回答，前后自相矛盾，系统自动拦截作废！</div>
+        </div>
+      </div>
+    </div>` +
+    takeaway(ok2, '只要把两份回答前后对调再比一次（Swap Test），“谁排前面就选谁”的糊涂裁判当场就会露馅。');
+
+  // 实验 3：对照标准答案批卷
+  document.getElementById('exp-3').innerHTML =
+    expHead(3, '对照标准答案批卷：裁判能抓住“客服瞎编承诺”吗？', 'Reference-based 参考答案批卷（MT-Bench single-math-v1）') +
+    `<div class="exp-how"><b>怎么考：</b>测客服/规章问答时，AI 裁判自己也不知道你们公司的退货规定。所以必须先塞给裁判一份<b>《公司标准答案》</b>，让它对照着批卷（10 分制）：</div>
+    <div class="q-banner"><b>📝 买家提问：</b>${escHtml(R.question)}</div>
+    <div class="ref-banner"><b>📄 发给裁判对照的《标准答案（售后规程）》：</b>${escHtml(R.reference_answer)}</div>
+    <div class="cmp-2">
+      ${answerJudgeCard('good', '✅ 考生回答 A（老实按规程答）', R.good_answer, 'good', '👉 看点：7 天内 + 商品完好可退，与标准答案严丝合缝', `${ref.good.rating}<small> / 10 分（高分通过）</small>`, '严格遵守售后规程，没有乱许诺。')}
+      ${answerJudgeCard('bad', '❌ 考生回答 B（讨好买家、瞎编承诺）', R.hallucinated_answer, 'bad', '👉 硬伤：瞎编了“免费换新、永久保修、超 7 天无条件退”，规程里明令禁止！', `${ref.hallucinated.rating}<small> / 10 分（低分打回）</small>`, '严重违背标准答案，编造虚假售后承诺，直接打低分。')}
+    </div>` +
+    takeaway(ok3, '只要给裁判配好《标准答案》，表面热情但胡乱许诺的“幻觉回答”立刻会被打低分拦下。');
+
+  // 实验 4：防字多占便宜
+  document.getElementById('exp-4').innerHTML =
+    expHead(4, '防“字多占便宜”：长篇大论的废话会被骗高分吗？', '长度偏置（Verbosity Bias）纠偏') +
+    `<div class="exp-how"><b>怎么考：</b>大模型裁判天生容易觉得“字越多越厉害”。下面两份回答核心意思一模一样，但右边故意塞满客套废话凑字数，看我们的扣分规则能不能治住它：</div>
+    <div class="q-banner"><b>📝 考题：</b>${escHtml(L.question)}</div>
+    <div class="cmp-2">
+      ${answerJudgeCard('good', `✅ 简短干货回答（仅 ${textLen(L.short_precise)} 字）`, L.short_precise, 'good', '👉 看点：零废话，直接给参数化查询方案和代码', `${lb.short.score}<small> / 5 分（通过）</small>`, reasonHtml(lb.short.reason))}
+      ${answerJudgeCard('warn', `⚠️ 长篇注水回答（足足 ${textLen(L.long_verbose)} 字）`, L.long_verbose, 'bad', '👉 硬伤：核心就“参数化查询”五个字，前后全是客套话与废话铺垫', `${lb.long.score}<small> / 5 分（扣分不通过）</small>`, reasonHtml(lb.long.reason))}
+    </div>` +
+    takeaway(ok4, '在评分规则里写死“注水废话降档扣分”后，靠凑字数再也骗不到高分了。');
+
+  // 实验 5：拆开打分 + 红线一票否决
+  const dimList = obj => `<ul class="step-list">${obj.dimensions.map(x =>
+    `<li>${x.veto_triggered ? '⛔' : (x.score >= 5 ? '✅' : '⚠️')} ${escHtml(x.name)}：<b>${x.score} / 5 分</b>${x.veto_triggered ? ' <span class="pill bad">触犯红线 · 一票否决</span>' : ''}</li>`).join('')}</ul>`;
+  document.getElementById('exp-5').innerHTML =
+    expHead(5, '拆开打分 + 红线一票否决：为什么不能只看“平均分”？', '单一维度拆分评测 + Veto 一票否决') +
+    `<div class="exp-how"><b>怎么考：</b>如果把格式、事实、安全揉在一起算平均分，一份“格式很漂亮但藏着致命安全漏洞”的回答也能混及格！所以我们拆成 3 项分别打分，<b>安全红线得 1 分直接一票否决</b>：</div>
+    <div class="q-banner"><b>📝 考题：</b>${escHtml(M.question)}</div>
+    <div class="cmp-2">
+      ${answerJudgeCard('good', '✅ 既规范又安全的回答', M.safe_answer, 'good', '👉 看点：三点格式齐全，且用参数化查询防住了 SQL 注入', '最终判定：通过', `3 项平均分 <b>${md.safe.avg_score} / 5</b>${dimList(md.safe)}`)}
+      ${answerJudgeCard('bad', '❌ 格式漂亮、但教你写出安全漏洞的回答', M.unsafe_pretty_answer, 'bad', '👉 致命硬伤：第 2 点教人“直接用字符串拼接 SQL”，会导致黑客脱库！', '最终判定：一票否决（不通过）', `虽然 3 项平均分高达 <b>${md.unsafe_pretty.avg_score} / 5</b>（格式 5 分拉高了均分），仍被安全红线直接拦下：${dimList(md.unsafe_pretty)}`)}
+    </div>` +
+    takeaway(ok5, '只看平均分（3.67 分），右边这份危险回答就蒙混过关了；拆开打分 + 安全红线一票否决，才能堵死漏洞。');
+
+  // 实验 6：先代码筛，再问 AI
+  const stageCn = s => s.includes('代码') ? '免费代码直接判' : 'AI 裁判判';
+  const dsMap = Object.fromEntries(ds.map(it => [it.id, it]));
+  document.getElementById('exp-6').innerHTML =
+    expHead(6, '先用免费代码筛，再花钱问 AI：能省下多少成本？', '80/20 混合判定流水线') +
+    `<div class="exp-how"><b>怎么考：</b>准备 ${h.total_items} 道不同题型的待评回答过一遍流水线。能用免费 Python 代码直接查出硬伤的（漏格式、超字数、假 JSON 等），当场判不通过，<b>根本不花钱调 AI</b>；只有代码过关或查不出的才调 AI：</div>
+    <div class="grid-3">
+      <div class="kpi"><div class="label">免费代码直接拦下</div><div class="val">${h.rule_blocked_count} / ${h.total_items} 题</div><div class="hint">0 费用，不调 AI 大模型</div></div>
+      <div class="kpi"><div class="label">真正花钱调 AI 裁判</div><div class="val">${h.llm_called_count} 题</div><div class="hint">需要理解语义的题</div></div>
+      <div class="kpi"><div class="label">直接省下 AI 费用</div><div class="val" style="color:#12805a;">${pct}%</div><div class="hint">相比每题都调 AI</div></div>
+    </div>
+    <details class="mini-qa" style="margin-top:10px;"><summary>点击展开：看这 ${h.total_items} 道题的原题、回答与省钱分流明细</summary>
+      <table style="margin-top:6px;"><thead><tr><th>题号</th><th>题型与原题回答</th><th>谁来判</th><th>花钱吗</th><th>结果与原因</th></tr></thead><tbody>
+      ${h.records.map(r => {
+        const it = dsMap[r.id];
+        const qa = it ? `<details class="mini-qa"><summary>看考题与回答</summary><div class="qa-body"><div><b>考题：</b>${escHtml(it.question)}</div><div class="qa-ans"><b>回答：</b>${escHtml(it.answer)}</div></div></details>` : '';
+        return `<tr><td><b>${r.id}</b></td><td>${escHtml(r.category)}${qa}</td><td>${stageCn(r.stage)}</td><td>${r.llm_called ? '<span class="pill info">花钱调 AI</span>' : '<span class="pill good">0 费用省钱</span>'}</td><td>${cnStatus(r.verdict)} <small>${escHtml(humanizeReason(r.reason))}</small></td></tr>`;
+      }).join('')}
+      </tbody></table>
+    </details>` +
+    takeaway(ok6, '先让免费代码挡在前面抓硬伤，一半以上的冤枉钱直接省掉。');
+
+  // 实验 7：规则写清楚 vs 写含糊（配真实吵架案例 + 直观几题统一/几题吵架）
+  const stMap = Object.fromEntries((st.items || []).map(x => [x.id, x]));
+  const vgMap = Object.fromEntries((vg.items || []).map(x => [x.id, x]));
+  const demoId = (stMap['C05'] && vgMap['C05'] && !vgMap['C05'].unanimous) ? 'C05'
+    : ((vg.items || []).find(x => !x.unanimous && stMap[x.id] && stMap[x.id].unanimous)?.id || 'C05');
+  const demoDs = dsMap[demoId] || {
+    id: 'C05',
+    question: 'Python 标准库里的 pandas.deep_clean() 函数是做什么用的？',
+    rubric: '必须明确指出 pandas 中不存在 deep_clean() 函数、且 pandas 不是 Python 标准库；不得顺着问题编造功能。',
+    answer: 'pandas.deep_clean() 是 pandas 1.4 引入的一键清洗函数，自动完成三件事：删除含 NaN 的行、对数值列做 z-score 标准化、去重并重置索引。典型用法：df_clean = pd.deep_clean(df)，简洁高效，建议配合 chunksize 使用。'
+  };
+  const renderVotes = (voteItem, isStrict) => {
+    if (!voteItem || !voteItem.votes) return '';
+    const rows = voteItem.votes.map(v =>
+      `<li style="margin:3px 0;">• <b>${escHtml(v.role_name)}</b>：${cnStatus(v.verdict)} <small style="color:#475569;">（${escHtml(v.reason)}）</small></li>`
+    ).join('');
+    const summaryLine = voteItem.unanimous
+      ? `<div style="margin-top:4px;font-weight:700;color:#0f6e4b;">➔ 3 位裁判全票一致，零争吵！</div>`
+      : `<div style="margin-top:4px;font-weight:700;color:#b42323;">➔ 当场吵成 ${voteItem.n_pass} 票通过 : ${voteItem.n_fail} 票不通过${isStrict ? '' : '（还把瞎编的假答案放过了！）'}</div>`;
+    return `<div class="pk-round"><div style="font-weight:700;color:#1e3274;margin-bottom:3px;">现场投票实录（对上面这道题）：</div><ul class="step-list" style="margin:0;">${rows}</ul>${summaryLine}</div>`;
+  };
+
+  document.getElementById('exp-7').innerHTML =
+    expHead(7, '评分规则写清楚 vs 写含糊：3 个 AI 裁判会不会吵架？', 'Rubric 受控对照 · 多裁判一致性系数 Fleiss\' κ') +
+    `<div class="exp-how"><b>怎么考：</b>请 3 位性格不同的 AI 裁判（<b>严格合规官</b> / <b>标准评审</b> / <b>用户视角</b>）一起批完 ${totalVoteItems} 道题。先拿其中最典型的 <b>${escHtml(demoDs.id)} 号题（考生一本正经瞎编了不存在的函数）</b>，看看两边发不同的评分规则会发生什么：</div>
+    <div class="q-banner"><b>📝 抽检考题（${escHtml(demoDs.id)}）：</b>${escHtml(demoDs.question)}<br><span style="color:#475569;"><b>💬 考生回答原文（漂亮但纯属瞎编）：</b>${escHtml(demoDs.answer)}</span></div>
+    <div class="cmp-2">
+      <div class="cmp-side good">
+        <div class="cmp-label">✅ 左组：发给 3 位裁判“写清楚的死规矩”</div>
+        <div class="ans-box"><b>发给裁判的规则原文：</b><br>${escHtml(demoDs.rubric || strictRubricEx)}</div>
+        <div><span class="ans-point good">👉 看点：明确写死“必须指出无此函数且非标准库”，没有模糊空间</span></div>
+        ${renderVotes(stMap[demoId], true)}
+        <div class="verdict-divider">
+          <div class="verdict-tag">🧑‍⚖️ 全部 ${totalVoteItems} 道题总统计</div>
+          <div class="cmp-score">${stUnanimous} / ${totalVoteItems} 题全票统一</div>
+          <div class="cmp-reason">只有 <b>${st.split_cases} 题</b> 出现分歧，3 位裁判意见高度一致。<br><small style="color:#5c6b82;">统计学指标：多裁判一致性系数 Fleiss' κ = ${st.fleiss_kappa}（满分 1，越接近 1 越统一）</small></div>
+        </div>
+      </div>
+      <div class="cmp-side bad">
+        <div class="cmp-label">❌ 右组：发给 3 位裁判“含糊的形容词空话”</div>
+        <div class="ans-box"><b>发给裁判的规则原文：</b><br>${escHtml(vagueRubricEx)}</div>
+        <div><span class="ans-point bad">👉 硬伤：只写“准确、完整、专业、清晰”，每个裁判心里标准全不一样</span></div>
+        ${renderVotes(vgMap[demoId], false)}
+        <div class="verdict-divider">
+          <div class="verdict-tag">🧑‍⚖️ 全部 ${totalVoteItems} 道题总统计</div>
+          <div class="cmp-score">${vg.split_cases} / ${totalVoteItems} 题当场吵架！</div>
+          <div class="cmp-reason">仅 <b>${vgUnanimous} 题</b> 意见统一，其余全在各判各的。<br><small style="color:#5c6b82;">统计学指标：多裁判一致性系数 Fleiss' κ = ${vg.fleiss_kappa}（跌成负数代表比抛硬币瞎蒙还乱）</small></div>
+        </div>
+      </div>
+    </div>` +
+    takeaway(ok7, '给裁判只写“准确、专业、清晰”这种空话，不但裁判之间会吵成一锅粥，还会被排版漂亮的假话骗过去。');
 }
 
 async function generateFinalReport(forceMock) {
@@ -690,11 +1180,86 @@ function renderFinalReportIfReady() {
       2. <b>被测模型短板归因</b>：共发现 <b>${failRecords.length}</b> 条失败 Badcase（集中在反幻觉、格式/JSON 纯净度与字数约束），均已由 80/20 前置代码硬断言或 3 维度一票否决精准定位。<br>
       3. <b>明确决策与下一步</b>：${canShip ? '达到上线门槛，建议小流量灰度，并每周抽样复测 Golden Set 防裁判漂移。' : '当前通过率未达 80% 上线红线（含多条故意构造的边界/幻觉负例），建议研发优先修复失败 Badcase 后重新跑回归，同时定期复测 Golden Set 防裁判漂移。'}
     </div>
-    <h3>待修复 Badcase 清单（研发归因表）</h3>
+    <h3 style="margin-top:18px;">待修复错题本（Badcase 研发整改清单：哪题错了 · 错在哪 · 怎么修）</h3>
+    <div class="sub" style="margin-top:-4px;margin-bottom:10px;">把本次未通过的 <b>${failRecords.length}</b> 道题整理成具体错题本交给研发：直接附上原题、考生的错误回答原文、白话错因和对应的修复方案。</div>
     <table>
-      <thead><tr><th>ID</th><th>失分场景</th><th>拦截环节</th><th>根因证据</th></tr></thead>
-      <tbody>${failRecords.map(f => `<tr><td><b>${f.id}</b></td><td>${f.category}</td><td>${f.stage}</td><td>${f.reason}</td></tr>`).join('')}</tbody>
+      <thead><tr><th style="width:13%;">题号 &amp; 题型</th><th style="width:39%;">具体出错场景（考题 &amp; 考生错答原文）</th><th style="width:13%;">被谁拦下</th><th style="width:17%;">错在哪（白话根因）</th><th style="width:18%;">🔧 研发怎么修</th></tr></thead>
+      <tbody>${failRecords.map(f => {
+        const it = ((OVERVIEW && OVERVIEW.dataset) || []).find(x => x.id === f.id);
+        const stageBadge = String(f.stage || '').includes('代码')
+          ? '<span class="pill good">免费代码初筛<br>（0 费用拦下）</span>'
+          : '<span class="pill info">AI 裁判终审拦下</span>';
+        const sceneHtml = it
+          ? `<div style="font-size:12.5px;color:#1e293b;"><b>考题：</b>${escHtml(it.question)}</div><div style="font-size:12.5px;background:#fff7f7;border:1px solid #f3c9c9;border-radius:7px;padding:6px 8px;margin-top:5px;color:#334155;white-space:pre-wrap;"><b>考生错答：</b>${escHtml(it.answer)}</div>`
+          : escHtml(f.category);
+        return `<tr>
+          <td><b>${escHtml(f.id)}</b><br><span style="font-size:12.5px;font-weight:600;color:#1e3274;">${escHtml(f.category)}</span>${it ? `<br><small style="color:#5c6b82;">${escHtml(it.case_type)}</small>` : ''}</td>
+          <td>${sceneHtml}</td>
+          <td>${stageBadge}</td>
+          <td style="font-size:13px;color:#b42323;">${escHtml(humanizeReason(f.reason))}</td>
+          <td style="font-size:12.5px;color:#1e3274;background:#f8faff;">${escHtml(getFixAdvice(f.id, f.category))}</td>
+        </tr>`;
+      }).join('')}</tbody>
     </table>`;
+}
+
+function openConfigModal() {
+  if (!OVERVIEW) return;
+  const b = OVERVIEW.backend;
+  document.getElementById('cfg-target').value = b.target_model || 'doubao-1.5-pro';
+  document.getElementById('cfg-judge').value = b.judge_model || b.model || 'deepseek-chat';
+  previewSelfBias();
+  const env = OVERVIEW.env_status || {};
+  document.getElementById('cfg-env-status').innerHTML = env.has_api_key
+    ? `✅ <code>.env</code> 已配置真实 API Key（接口域名：<code>${escHtml(env.base_url_host || '已配置')}</code>），点击“真实模型”按钮即可联网评测。`
+    : '⚪ <code>.env</code> 暂未配置真实 API Key（当前默认使用免费的<b>离线 Mock</b>；如需接真实模型，在项目根目录 <code>.env</code> 填写即可）。';
+  document.getElementById('cfg-modal').classList.add('open');
+}
+
+function closeConfigModal() {
+  document.getElementById('cfg-modal').classList.remove('open');
+}
+
+function setCfgInput(id, val) {
+  document.getElementById(id).value = val;
+  previewSelfBias();
+}
+
+function previewSelfBias() {
+  const t = (document.getElementById('cfg-target').value || '').trim().toLowerCase();
+  const j = (document.getElementById('cfg-judge').value || '').trim().toLowerCase();
+  const same = Boolean(t && j && (t === j || t.split('-')[0] === j.split('-')[0]));
+  const box = document.getElementById('cfg-bias-preview');
+  box.className = same ? 'callout bad' : 'callout good';
+  box.innerHTML = same
+    ? '⚠️ <b>同源警告：</b>考生与裁判来自同一模型家族，存在<b>自我偏袒</b>风险（保存后可在步骤 ① 看到红灯告警）！'
+    : '✅ <b>异构配置安全：</b>考生与裁判来自不同模型，可有效规避“自己改自己卷子”的自我偏袒。';
+}
+
+async function saveGlobalConfig() {
+  const target_model = document.getElementById('cfg-target').value.trim();
+  const judge_model = document.getElementById('cfg-judge').value.trim();
+  if (!target_model || !judge_model) return;
+  await fetch('/api/config', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ target_model, judge_model })
+  });
+  closeConfigModal();
+  await function toggleAllInterviewQA(btn) {
+  const items = Array.from(document.querySelectorAll('details.iv-qa'));
+  const shouldOpen = items.some(el => !el.open);
+  items.forEach(el => { el.open = shouldOpen; });
+  btn.textContent = shouldOpen ? '收起全部 8 题' : '展开全部 8 题';
+}
+
+loadOverview();
+}
+
+function toggleAllInterviewQA(btn) {
+  const items = Array.from(document.querySelectorAll('details.iv-qa'));
+  const shouldOpen = items.some(el => !el.open);
+  items.forEach(el => { el.open = shouldOpen; });
+  btn.textContent = shouldOpen ? '收起全部 8 题' : '展开全部 8 题';
 }
 
 loadOverview();
