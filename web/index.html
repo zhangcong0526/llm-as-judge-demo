@@ -452,11 +452,6 @@ function selectScenario(mode) {
   submitCalibration(true);
 }
 
-function scrollToCalReport() {
-  const el = document.getElementById('cal-report');
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
 function updateLiveScoreBar(r, intra) {
   const bar = document.getElementById('live-score-bar');
   if (!bar) return;
@@ -473,8 +468,7 @@ function updateLiveScoreBar(r, intra) {
       <span class="live-metric">防走神一致率 <b>${intra}</b></span>
       <span class="live-divider"></span>
       <span class="live-metric">人机分歧 <b style="color:${disCount > 0 ? '#c03636' : '#12805a'};">${disCount} 题</b></span>
-    </div>
-    <button type="button" class="btn secondary" style="padding:5px 12px;font-size:12.5px;" onclick="scrollToCalReport()">⬆ 看顶部详细仲裁</button>`;
+    </div>`;
 }
 
 async function submitCalibration(forceMock = true) {
