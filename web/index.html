@@ -69,6 +69,13 @@
   .scene-btn .s-check { display: none; font-size: 11.5px; background: var(--primary); color: #fff; padding: 1px 7px; border-radius: 999px; }
   .scene-btn.active .s-check { display: inline-block; }
   .scene-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d7e0f2; }
+  .live-score-bar { position: sticky; top: 10px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border: 1.5px solid #cfd8f6; border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; box-shadow: 0 6px 18px rgba(36,59,138,.10); transition: border-color .2s ease, background .2s ease; }
+  .live-score-bar.alarm { border-color: #f1b0b0; background: rgba(255,246,246,.97); box-shadow: 0 6px 18px rgba(192,54,54,.12); }
+  .live-metrics { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .live-metric { display: inline-flex; align-items: center; gap: 6px; }
+  .live-metric b { font-size: 15px; color: #243b8a; }
+  .live-score-bar.alarm .live-metric b.kappa-val { color: var(--bad); }
+  .live-divider { width: 1px; height: 16px; background: #dde4f2; }
   details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; background: #fff; }
   summary { font-weight: 600; cursor: pointer; color: #1e3274; }
   details p, details ul { margin: 8px 0 4px; font-size: 14px; color: #334155; }
@@ -181,8 +188,9 @@
       <details id="manual-annotate-details">
         <summary>进阶体验（可选）：展开亲自扮演“人工标记者”逐题改分（<span id="annotate-summary-tag">当前：未选择</span>）</summary>
         <div class="sub" style="margin:8px 0 10px;">
-          这里模拟真人给 12 道考题打“我判通过 / 我判不通过”（含 2 道防走神测谎题）。<b>手动修改任意一题后，上方校准结果会实时刷新</b>。
+          这里模拟真人给 12 道考题打“我判通过 / 我判不通过”（含 2 道防走神测谎题）。<b>手动修改任意一题后，下方吸顶计分条和顶部报告会实时刷新</b>。
         </div>
+        <div id="live-score-bar" class="live-score-bar" style="display:none;"></div>
         <div id="annotate-list"></div>
       </details>
     </div>
@@ -444,6 +452,31 @@ function selectScenario(mode) {
   submitCalibration(true);
 }
 
+function scrollToCalReport() {
+  const el = document.getElementById('cal-report');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function updateLiveScoreBar(r, intra) {
+  const bar = document.getElementById('live-score-bar');
+  if (!bar) return;
+  bar.style.display = 'flex';
+  bar.className = `live-score-bar ${r.calibration_alarm ? 'alarm' : ''}`;
+  const gatePill = r.calibration_alarm
+    ? '<span class="pill bad">⛔ 低于 0.6 · 拦截禁止上岗</span>'
+    : '<span class="pill good">✅ ≥ 0.6 · 放行上岗</span>';
+  const disCount = r.disagreements.length;
+  bar.innerHTML = `
+    <div class="live-metrics">
+      <span class="live-metric">实时人机一致率 κ <b class="kappa-val">${r.cohens_kappa}</b> ${gatePill}</span>
+      <span class="live-divider"></span>
+      <span class="live-metric">防走神一致率 <b>${intra}</b></span>
+      <span class="live-divider"></span>
+      <span class="live-metric">人机分歧 <b style="color:${disCount > 0 ? '#c03636' : '#12805a'};">${disCount} 题</b></span>
+    </div>
+    <button type="button" class="btn secondary" style="padding:5px 12px;font-size:12.5px;" onclick="scrollToCalReport()">⬆ 看顶部详细仲裁</button>`;
+}
+
 async function submitCalibration(forceMock = true) {
   if (Object.keys(USER_LABELS).length < OVERVIEW.dataset.length) fillDemoLabels('good');
   document.getElementById('cal-status').textContent = forceMock ? '离线 Mock 校准计算中...' : '正在调用真实模型校准（约 5-15 秒）...';
@@ -493,6 +526,7 @@ async function submitCalibration(forceMock = true) {
       <small>⚠️ 口径提醒：${r.conclusion.caveat}</small>
     </div>
     <h3>分歧样本仲裁（定位“改 Prompt”还是“人工手滑”）</h3>${disHtml}`;
+  updateLiveScoreBar(r, intra);
   renderFinalReportIfReady();
 }
 
