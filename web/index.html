@@ -340,7 +340,7 @@ async function loadOverview() {
   document.getElementById('dataset-tbody').innerHTML = OVERVIEW.dataset.map(it => {
     const a = OVERVIEW.anchors[it.id];
     const ancHtml = it.kind === 'repeat'
-      ? `<span class="pill info">隐藏重复题（同 ${it.repeat_of}）</span><div style="font-size:12px;color:#5c6b82;margin-top:3px;">步骤②中用来暗测人工标注前后是否一致</div>`
+      ? `<span class="pill info">人工防走神测谎题（故意复制 ${it.repeat_of}）</span><div style="font-size:12px;color:#5c6b82;margin-top:3px;">内容与 ${it.repeat_of} 完全一样，不走代码初筛。步骤②里如果真人对这两道相同题标出不同结果，说明人工标准前后打架（手滑/走神），需先校正人工再考 AI。</div>`
       : `${anchorPill(a.verdict)}<div style="font-size:12px;color:#5c6b82;margin-top:3px;">${escHtml(a.why)}</div>`;
     const qaHtml = `<details class="mini-qa"><summary>查看考题与待评回答</summary><div class="qa-body"><div><b>考题：</b>${escHtml(it.question)}</div><div class="qa-ans"><b>待评回答：</b>${escHtml(it.answer)}</div></div></details>`;
     return `<tr><td><b>${it.id}</b></td><td>${escHtml(it.category)}<br><small style="color:#5c6b82;">${escHtml(it.case_type)}</small></td><td>${escHtml(it.rubric)}${qaHtml}</td><td>${ancHtml}</td></tr>`;
