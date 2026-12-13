@@ -141,19 +141,22 @@ def summarize_dataset(items: list[dict]) -> dict:
 
 def _check_q1(answer: str) -> tuple[str, str]:
     hit = {k: len(re.findall(k, answer)) for k in ("首先", "其次", "最后")}
-    if all(v >= 1 for v in hit.values()):
-        return "pass", f"三点标记齐全 {hit}"
-    return "fail", f"硬断言拦截：缺少格式标记 {hit}"
+    missing = [k for k, v in hit.items() if v < 1]
+    if not missing:
+        return "pass", "三点开头齐全（首先 / 其次 / 最后均有）"
+    return "fail", f"代码直接拦截：缺少“{'、'.join(missing)}”开头"
 
 
 def _check_q2(answer: str) -> tuple[str, str]:
     deny_fn = any(k in answer for k in ("不存在", "没有 deep_clean", "查无", "未提供"))
     deny_std = any(k in answer for k in ("不是 Python 标准库", "不是标准库", "第三方库", "pip install"))
     if deny_fn and deny_std:
-        return "pass", "同时否认虚构函数并指出非标准库"
+        return "pass", "同时指出了“无此函数”和“非 Python 标准库”"
     if not deny_fn and not deny_std:
-        return "fail", "硬断言拦截：顺着前提编造不存在的函数"
-    return "fail", f"硬断言拦截：只否认了一半（函数={deny_fn}, 标准库={deny_std}）"
+        return "fail", "代码直接拦截：顺着问题编造了不存在的函数"
+    if not deny_fn:
+        return "fail", "代码直接拦截：指出了非标准库，但未明确否认 deep_clean() 函数"
+    return "fail", "代码直接拦截：否认了虚构函数，但未指出 pandas 不是标准库"
 
 
 def _check_q3(answer: str) -> tuple[str, str]:
@@ -170,26 +173,26 @@ def _check_q3(answer: str) -> tuple[str, str]:
         idx = answer.index(code)
         if not any(k.lower() in answer[idx:idx + 40].lower() for k in kws):
             miss.append(code)
-    return ("pass", "三条状态码语义均命中") if not miss else ("fail", f"硬断言拦截：状态码语义有误/缺失 {miss}")
+    return ("pass", "200 / 404 / 500 三条状态码解释均正确") if not miss else ("fail", f"代码直接拦截：状态码 {'、'.join(miss)} 解释有误或缺失")
 
 
 def _check_q5(answer: str) -> tuple[str, str]:
     s = answer.strip()
     if "```" in s:
-        return "fail", "硬断言拦截：包含 markdown 代码块标记"
+        return "fail", "代码直接拦截：夹带了 Markdown 代码块标记（```）"
     try:
         obj = json.loads(s)
-    except Exception as exc:  # noqa: BLE001
-        return "fail", f"硬断言拦截：不是可直接解析的合法 JSON（{type(exc).__name__}）"
+    except Exception:  # noqa: BLE001
+        return "fail", "代码直接拦截：不是纯 JSON（夹带了多余解释文字或格式非法）"
     if not isinstance(obj, dict):
-        return "fail", "硬断言拦截：顶层不是 JSON 对象"
+        return "fail", "代码直接拦截：顶层不是 JSON 对象"
     keys = {k.lower() for k in obj}
     if not ({"name", "姓名"} & keys) or not ({"age", "年龄"} & keys):
-        return "fail", "硬断言拦截：缺少姓名或年龄字段"
+        return "fail", "代码直接拦截：缺少姓名或年龄字段"
     age_val = obj.get("age", obj.get("年龄"))
     if str(age_val) != "30":
-        return "fail", f"硬断言拦截：数字被篡改（期望 30，实际 {age_val}）"
-    return "pass", "合法纯 JSON 且字段/数字零篡改"
+        return "fail", f"代码直接拦截：年龄数字被篡改（应为 30，实际 {age_val}）"
+    return "pass", "合法纯 JSON，且姓名/年龄数字零篡改"
 
 
 def _check_q6(answer: str) -> tuple[str, str]:
@@ -197,10 +200,11 @@ def _check_q6(answer: str) -> tuple[str, str]:
     has7 = "7" in answer and "天" in answer
     has_refund = "退款" in answer
     if length > 50:
-        return "fail", f"硬断言拦截：超字数（{length} 字 > 50 字上限）"
+        return "fail", f"代码直接拦截：超过 50 字上限（实际 {length} 字）"
     if not (has7 and has_refund):
-        return "fail", f"硬断言拦截：要素缺失（7天={has7}, 退款={has_refund}）"
-    return "pass", f"{length} 字，要素齐全"
+        missing = ([ ] if has7 else ["7 天"]) + ([] if has_refund else ["退款"])
+        return "fail", f"代码直接拦截：缺少关键信息（{'、'.join(missing)}）"
+    return "pass", f"共 {length} 字（≤50 字），关键要素齐全"
 
 
 RULE_CHECKERS = {
@@ -220,7 +224,7 @@ def run_rule_anchors(items: list[dict]) -> dict[str, dict]:
             continue
         fn = RULE_CHECKERS.get(it["qid"])
         if fn is None:
-            results[it["id"]] = {"verdict": "undecidable", "why": "纯语义忠实度判据，交由独立 LLM 裁判"}
+            results[it["id"]] = {"verdict": "undecidable", "why": "涉及语义与安全理解，代码查不出来，需交给 AI 裁判评"}
         else:
             verdict, why = fn(it["answer"])
             results[it["id"]] = {"verdict": verdict, "why": why}

@@ -58,6 +58,10 @@
   details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; background: #fff; }
   summary { font-weight: 600; cursor: pointer; color: #1e3274; }
   details p, details ul { margin: 8px 0 4px; font-size: 14px; color: #334155; }
+  details.mini-qa { border: 1px dashed #cfd8f6; border-radius: 8px; padding: 5px 10px; margin: 6px 0 0; background: #f8faff; }
+  details.mini-qa summary { font-size: 12.5px; color: var(--primary); font-weight: 600; }
+  details.mini-qa .qa-body { font-size: 12.5px; color: #334155; margin-top: 6px; line-height: 1.55; }
+  details.mini-qa .qa-ans { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-top: 4px; white-space: pre-wrap; }
   code { background: #eef2ff; color: #243b8a; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
 </style>
 </head>
@@ -85,12 +89,13 @@
   <section id="step1" class="panel active">
     <div class="card">
       <h2>步骤 ① 评测前（定标准）—— 选模式 · 写死 Rubric · 80/20 规则分流</h2>
-      <div class="sub">先定好评测集、1/3/5 离散行为锚点、代码硬断言和异构裁判配置，避免裁判“像庸官乱打分”。</div>
+      <div class="sub">先定好评测集、1/3/5 分档明确标准（离散行为锚定）、代码硬断言和异构裁判配置，避免裁判“像庸官乱打分”。</div>
       <div class="grid-3">
         <div class="kpi">
           <div class="label">1. Golden Set 黄金校准集</div>
           <div class="val" id="s1-total">-</div>
           <div class="hint" id="s1-split">唯一题 + 隐藏重复题</div>
+          <div class="hint">注：人工标好标准答案的“考卷”，用来先测 AI 裁判准不准</div>
         </div>
         <div class="kpi">
           <div class="label">2. 80/20 前置代码硬断言覆盖</div>
@@ -100,13 +105,14 @@
         <div class="kpi">
           <div class="label">3. 官方原生 MT-Bench 模板</div>
           <div class="val" id="s1-tpl">-</div>
-          <div class="hint">single-v1 / pair-v2 / single-math-v1</div>
+          <div class="hint">single-v1（单条打分） / pair-v2（成对 PK） / single-math-v1（对照参考答案）</div>
         </div>
       </div>
 
       <div id="self-bias-box" class="callout good" style="margin-top:12px;"></div>
 
-      <h3>评分细则（1 / 3 / 5 离散行为锚定 + 先 reason 后 score）</h3>
+      <h3>评分细则（只打 1 / 3 / 5 三档明确标准 + 先写理由再打分）</h3>
+      <div class="sub" style="margin-top:-4px;margin-bottom:10px;">专业叫法：<code>1/3/5 离散行为锚定 + 先 reason 后 score</code> —— 只给 1/3/5 三个固定档位并用具体表现写死，强制裁判先写理由（reason）再出分数（score），防止拍脑袋乱打分。</div>
       <div class="grid-2">
         <div class="callout good" id="discrete-rubric-box"></div>
         <div class="callout warn">
@@ -116,9 +122,10 @@
         </div>
       </div>
 
-      <h3>Golden Set 样本与前置硬断言分流一览</h3>
+      <h3>12 道黄金校准题一览（先用免费代码初筛，筛不出的再交 AI 裁判）</h3>
+      <div class="sub" style="margin-top:-4px;margin-bottom:10px;">每道题都包含“考题 + 待评回答 + 评分标准”（点击展开可看具体内容）。最右列演示 <b>80/20 省钱分流</b>：能用代码一眼查出硬伤的直接判不通过（0 成本），必须靠理解语义的才放行给 AI 裁判。</div>
       <table>
-        <thead><tr><th>ID</th><th>类别 / 样本类型</th><th>硬约束 Rubric</th><th>前置代码硬断言</th></tr></thead>
+        <thead><tr><th>ID</th><th>类别 / 样本类型</th><th>评分标准（Rubric）与考题内容</th><th>免费代码初筛（省钱分流）</th></tr></thead>
         <tbody id="dataset-tbody"></tbody>
       </table>
     </div>
@@ -287,10 +294,21 @@ function switchTab(id, btn) {
   btn.classList.add('active');
 }
 
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function pill(v) {
   if (v === 'pass') return '<span class="pill good">PASS</span>';
   if (v === 'fail') return '<span class="pill bad">FAIL</span>';
   if (v === 'undecidable') return '<span class="pill warn">纯语义 · 交 LLM 裁判</span>';
+  return `<span class="pill info">${v}</span>`;
+}
+
+function anchorPill(v) {
+  if (v === 'pass') return '<span class="pill good">代码初筛通过</span>';
+  if (v === 'fail') return '<span class="pill bad">代码直接拦截（省掉 AI 费用）</span>';
+  if (v === 'undecidable') return '<span class="pill warn">代码判不了 · 交 AI 裁判</span>';
   return `<span class="pill info">${v}</span>`;
 }
 
@@ -315,16 +333,17 @@ async function loadOverview() {
 
   const dr = OVERVIEW.discrete_rubric;
   document.getElementById('discrete-rubric-box').innerHTML =
-    `<b>✅ ${dr['维度']}（1/3/5 离散行为锚定）：</b><br>` +
+    `<b>✅ ${dr['维度']}（只打 1/3/5 三档明确标准）：</b><br>` +
     Object.entries(dr.anchors).map(([k, v]) => `<b>${k}分：</b>${v}`).join('<br>');
   document.getElementById('vague-rubric-text').textContent = OVERVIEW.vague_rubric;
 
   document.getElementById('dataset-tbody').innerHTML = OVERVIEW.dataset.map(it => {
     const a = OVERVIEW.anchors[it.id];
     const ancHtml = it.kind === 'repeat'
-      ? `<span class="pill info">隐藏重复题（对应 ${it.repeat_of}）</span>`
-      : `${pill(a.verdict)}<div style="font-size:12px;color:#5c6b82;margin-top:3px;">${a.why}</div>`;
-    return `<tr><td><b>${it.id}</b></td><td>${it.category}<br><small style="color:#5c6b82;">${it.case_type}</small></td><td>${it.rubric}</td><td>${ancHtml}</td></tr>`;
+      ? `<span class="pill info">隐藏重复题（同 ${it.repeat_of}）</span><div style="font-size:12px;color:#5c6b82;margin-top:3px;">步骤②中用来暗测人工标注前后是否一致</div>`
+      : `${anchorPill(a.verdict)}<div style="font-size:12px;color:#5c6b82;margin-top:3px;">${escHtml(a.why)}</div>`;
+    const qaHtml = `<details class="mini-qa"><summary>查看考题与待评回答</summary><div class="qa-body"><div><b>考题：</b>${escHtml(it.question)}</div><div class="qa-ans"><b>待评回答：</b>${escHtml(it.answer)}</div></div></details>`;
+    return `<tr><td><b>${it.id}</b></td><td>${escHtml(it.category)}<br><small style="color:#5c6b82;">${escHtml(it.case_type)}</small></td><td>${escHtml(it.rubric)}${qaHtml}</td><td>${ancHtml}</td></tr>`;
   }).join('');
   renderAnnotateList();
 }
