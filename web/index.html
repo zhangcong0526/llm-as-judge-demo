@@ -134,9 +134,9 @@
   <!-- 步骤 2：上岗前（校裁判） -->
   <section id="step2" class="panel">
     <div class="card">
-      <h2>步骤 ② 上岗前校准（验裁判）—— Golden Set 盲标 + Cohen's κ 准入门槛</h2>
+      <h2>步骤 ② 上岗前校准（验裁判）—— 真人盲标考卷 + 人机一致率（Cohen's κ）准入门槛</h2>
       <div class="sub">
-        <b>关键工业原则：裁判必须先“持证上岗”，才能去跑大批量业务评测！</b>先拿 Golden Set 让真人盲标并核对人机 Cohen's κ（&lt; 0.6 立即打回改 Prompt，达标才放行进入步骤 ③）。
+        <b>关键工业原则：裁判必须先“持证上岗”，才能去跑大批量业务评测！</b>先拿 12 道黄金校准题让真人和 AI 裁判分别打分，核对<b>人机一致率 Cohen's κ</b>（满分 1 表示人机 100% 一致；&lt; 0.6 立即打回改 Prompt，≥ 0.6 才放行进入步骤 ③）。
       </div>
       <div class="btn-group">
         <button class="btn secondary" onclick="fillDemoLabels('good')">📋 填入标准人工标注（校准通过）</button>
@@ -149,7 +149,7 @@
 
       <div id="cal-report" style="display:none; margin-bottom:18px;"></div>
 
-      <h3>Golden Set 人工盲标区（12 题，含 2 条隐藏重复题测人类自一致性）</h3>
+      <h3>Golden Set 人工盲标区（12 题，含 2 道防走神测谎题测真人前后是否一致）</h3>
       <div id="annotate-list"></div>
     </div>
   </section>
@@ -340,7 +340,7 @@ async function loadOverview() {
   document.getElementById('dataset-tbody').innerHTML = OVERVIEW.dataset.map(it => {
     const a = OVERVIEW.anchors[it.id];
     const ancHtml = it.kind === 'repeat'
-      ? `<span class="pill info">人工防走神测谎题（故意复制 ${it.repeat_of}）</span><div style="font-size:12px;color:#5c6b82;margin-top:3px;">内容与 ${it.repeat_of} 完全一样，不走代码初筛。步骤②里如果真人对这两道相同题标出不同结果，说明人工标准前后打架（手滑/走神），需先校正人工再考 AI。</div>`
+      ? `<span class="pill info">人工防走神测谎题（故意复制 ${it.repeat_of}）</span><div style="font-size:12px;color:#5c6b82;margin-top:3px;">内容与 ${it.repeat_of} 完全一样，不走代码初筛。在顶部「② 上岗前：校裁判」标签页里，如果真人对这两道相同题标出不同结果，说明人工标准前后打架（手滑/走神），需先校正人工再考 AI。</div>`
       : `${anchorPill(a.verdict)}<div style="font-size:12px;color:#5c6b82;margin-top:3px;">${escHtml(a.why)}</div>`;
     const qaHtml = `<details class="mini-qa"><summary>查看考题与待评回答</summary><div class="qa-body"><div><b>考题：</b>${escHtml(it.question)}</div><div class="qa-ans"><b>待评回答：</b>${escHtml(it.answer)}</div></div></details>`;
     return `<tr><td><b>${it.id}</b></td><td>${escHtml(it.category)}<br><small style="color:#5c6b82;">${escHtml(it.case_type)}</small></td><td>${escHtml(it.rubric)}${qaHtml}</td><td>${ancHtml}</td></tr>`;
@@ -416,10 +416,10 @@ async function submitCalibration(forceMock = true) {
   box.style.display = 'block';
   box.innerHTML = `
     <div class="grid-4">
-      <div class="kpi"><div class="label">1. 人类自一致性</div><div class="val">${intra}</div><div class="hint">${r.intra_rater.n_pairs} 对隐藏重复题</div></div>
-      <div class="kpi"><div class="label">2. 人机 Cohen's κ</div><div class="val" style="color:${r.calibration_alarm ? '#c03636' : '#243b8a'};">${r.cohens_kappa}</div><div class="hint">95% CI [${r.kappa_ci95[0]}, ${r.kappa_ci95[1]}]</div></div>
-      <div class="kpi"><div class="label">3. 裁判 vs 客观锚点</div><div class="val">${anc}</div><div class="hint">检验“到底谁对”</div></div>
-      <div class="kpi"><div class="label">4. 上岗门禁状态</div><div class="val" style="color:${r.calibration_alarm ? '#c03636' : '#12805a'};">${r.calibration_alarm ? '拦截' : '放行'}</div><div class="hint">阈值 κ ≥ 0.6</div></div>
+      <div class="kpi"><div class="label">1. 人类自一致性（防走神）</div><div class="val">${intra}</div><div class="hint">${r.intra_rater.n_pairs} 对重复测谎题</div></div>
+      <div class="kpi"><div class="label">2. 人机一致率（Cohen's κ）</div><div class="val" style="color:${r.calibration_alarm ? '#c03636' : '#243b8a'};">${r.cohens_kappa}</div><div class="hint">满分 1（≥0.6 合格）· 95% CI [${r.kappa_ci95[0]}, ${r.kappa_ci95[1]}]</div></div>
+      <div class="kpi"><div class="label">3. 裁判 vs 客观标准题</div><div class="val">${anc}</div><div class="hint">有明确代码对错的题，检验“到底谁对”</div></div>
+      <div class="kpi"><div class="label">4. 上岗门禁状态</div><div class="val" style="color:${r.calibration_alarm ? '#c03636' : '#12805a'};">${r.calibration_alarm ? '拦截' : '放行'}</div><div class="hint">合格线：人机一致率 κ ≥ 0.6</div></div>
     </div>
     <div class="callout ${boxClass}" style="margin-top:12px;">
       <b>📌 准入门禁判定：</b>${gateText}<br>
@@ -518,14 +518,14 @@ function renderFinalReportIfReady() {
 
   document.getElementById('final-report-box').innerHTML = `
     <div class="grid-4">
-      <div class="kpi"><div class="label">① 裁判上岗准入（步骤②）</div><div class="val" style="color:${cal.calibration_alarm ? '#c03636' : '#12805a'};">κ = ${cal.cohens_kappa}</div><div class="hint">${cal.calibration_alarm ? '未过门禁，结论无效' : '校准通过，结论可信'}</div></div>
+      <div class="kpi"><div class="label">① 裁判岗前考试（步骤②）</div><div class="val" style="color:${cal.calibration_alarm ? '#c03636' : '#12805a'};">κ = ${cal.cohens_kappa}</div><div class="hint">${cal.calibration_alarm ? '人机一致率不足（<0.6），结论无效' : '人机一致率达标（满分 1，≥0.6 合格）'}</div></div>
       <div class="kpi"><div class="label">② 被测样本整体通过率</div><div class="val">${passRate}%</div><div class="hint">${passCount} / ${hyb.total_items} 条通过</div></div>
       <div class="kpi"><div class="label">③ 80/20 混合省钱率</div><div class="val" style="color:#12805a;">${(hyb.cost_saved_pct*100).toFixed(0)}%</div><div class="hint">拦截 ${hyb.rule_blocked_count} 条硬错</div></div>
-      <div class="kpi"><div class="label">④ 业务上线建议</div><div class="val" style="color:${canShip ? '#12805a' : '#c03636'};">${canShip ? '允许放量' : '暂缓上线'}</div><div class="hint">上线门槛：κ≥0.6 且通过率≥80%</div></div>
+      <div class="kpi"><div class="label">④ 业务上线建议</div><div class="val" style="color:${canShip ? '#12805a' : '#c03636'};">${canShip ? '允许放量' : '暂缓上线'}</div><div class="hint">上线门槛：一致率 κ≥0.6 且通过率≥80%</div></div>
     </div>
     <div class="callout ${canShip ? 'good' : 'warn'}" style="margin-top:14px;">
       <b>📌 最终评测结论（直接对老板/研发汇报）：</b><br>
-      1. <b>裁判可信度</b>：上岗前 Golden Set 校准 Cohen's κ = <b>${cal.cohens_kappa}</b>，程序客观锚点命中 <b>${cal.objective_anchor.judge_matched}/${cal.objective_anchor.checked}</b>，${cal.calibration_alarm ? '裁判未过门禁，须先修裁判再重跑！' : '裁判可信，本次评测结论有效。'}<br>
+      1. <b>裁判可信度</b>：上岗前 12 道标准考卷测试中，AI 裁判与真人判分一致率 <b>Cohen's κ = ${cal.cohens_kappa}</b>（满分 1，≥0.6 合格），在 <b>${cal.objective_anchor.checked}</b> 道有客观标准答案的题上判对 <b>${cal.objective_anchor.judge_matched}/${cal.objective_anchor.checked}</b>，${cal.calibration_alarm ? '裁判未过门禁，须先修裁判再重跑！' : '说明裁判靠谱，本次评测结论有效。'}<br>
       2. <b>被测模型短板归因</b>：共发现 <b>${failRecords.length}</b> 条失败 Badcase（集中在反幻觉、格式/JSON 纯净度与字数约束），均已由 80/20 前置代码硬断言或 3 维度一票否决精准定位。<br>
       3. <b>明确决策与下一步</b>：${canShip ? '达到上线门槛，建议小流量灰度，并每周抽样复测 Golden Set 防裁判漂移。' : '当前通过率未达 80% 上线红线（含多条故意构造的边界/幻觉负例），建议研发优先修复失败 Badcase 后重新跑回归，同时定期复测 Golden Set 防裁判漂移。'}
     </div>
