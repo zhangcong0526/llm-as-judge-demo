@@ -264,16 +264,16 @@
   <section id="step1" class="panel">
     <div class="card">
       <h2>步骤 ① 评测前（定标准）—— 选模式 · 写死 Rubric · 80/20 规则分流</h2>
-      <div class="sub">先定好评测集、1/3/5 分档明确标准（离散行为锚定）、代码硬断言和异构裁判配置，避免裁判“像庸官乱打分”。</div>
+      <div class="sub">先定好黄金考卷、1/3/5 分档明确标准（离散行为锚定）、免费代码初筛（硬断言）和异构裁判配置，避免 AI 裁判“像庸官乱打分”。</div>
       <div class="grid-3">
         <div class="kpi">
           <div class="label">1. Golden Set 黄金校准集</div>
           <div class="val" id="s1-total">-</div>
-          <div class="hint" id="s1-split">唯一题 + 隐藏重复题</div>
+          <div class="hint" id="s1-split">正式考题 + 防走神测谎题</div>
           <div class="hint">注：人工标好标准答案的“考卷”，用来先测 AI 裁判准不准</div>
         </div>
         <div class="kpi">
-          <div class="label">2. 80/20 前置代码硬断言覆盖</div>
+          <div class="label">2. 80/20 免费代码初筛（硬断言）覆盖</div>
           <div class="val" id="s1-rule">-</div>
           <div class="hint">硬错一票否决，0 次调 LLM</div>
         </div>
@@ -382,7 +382,7 @@
     <div class="card">
       <h2>步骤 ④ 评测后（归因下结论）—— 汇总报告 · Badcase 归因 · 上线决策与持续监控</h2>
       <div class="sub">
-        真正“评测后”要向老板/业务方交付的 4 要素结论：<b>① 裁判准入门禁状态</b> + <b>② 被测模型通过率与短板</b> + <b>③ Badcase 归因（模型短板 vs 新边界）</b> + <b>④ 明确上线/打回决策与定期防漂移机制</b>。
+        真正“评测后”要向老板/业务方交付的 4 要素结论：<b>① 阅卷老师（AI 裁判）准入门禁状态</b> + <b>② 考生（被测模型）通过率与短板</b> + <b>③ 错题本归因（Badcase 整改清单）</b> + <b>④ 明确上线/打回决策与定期防漂移机制</b>。
       </div>
       <div class="btn-group">
         <button class="btn" onclick="generateFinalReport(true)">📊 一键生成最终评测结论（Mock）</button>
@@ -610,7 +610,7 @@ function escHtml(s) {
 function pill(v) {
   if (v === 'pass') return '<span class="pill good">PASS</span>';
   if (v === 'fail') return '<span class="pill bad">FAIL</span>';
-  if (v === 'undecidable') return '<span class="pill warn">纯语义 · 交 LLM 裁判</span>';
+  if (v === 'undecidable') return '<span class="pill warn">纯语义 · 交 AI 裁判</span>';
   return `<span class="pill info">${v}</span>`;
 }
 
@@ -635,7 +635,7 @@ async function loadOverview() {
 
   const s = OVERVIEW.summary;
   document.getElementById('s1-total').textContent = `${s.total_items} 条`;
-  document.getElementById('s1-split').textContent = `唯一题 ${s.unique_items} + 隐藏重复题 ${s.repeat_items}`;
+  document.getElementById('s1-split').textContent = `正式考题 ${s.unique_items} + 防走神测谎题 ${s.repeat_items}`;
   const decidable = Object.values(OVERVIEW.anchors).filter(a => a.verdict !== 'undecidable').length;
   document.getElementById('s1-rule').textContent = `${decidable} / ${s.unique_items} 条`;
   document.getElementById('s1-tpl').textContent = `${OVERVIEW.official_templates.length} 套`;
@@ -643,7 +643,7 @@ async function loadOverview() {
   const sb = OVERVIEW.self_bias_check;
   const sbBox = document.getElementById('self-bias-box');
   sbBox.className = sb.same_model_risk ? 'callout bad' : 'callout good';
-  sbBox.innerHTML = `<b>自我偏袒自检：</b>被测模型 <code>${sb.target_model}</code> vs 裁判模型 <code>${sb.judge_model}</code> —— ${sb.advice}`;
+  sbBox.innerHTML = `<b>自我偏袒自检：</b>考生（被测模型 <code>${sb.target_model}</code>） vs 阅卷老师（AI 裁判 <code>${sb.judge_model}</code>） —— ${sb.advice}`;
 
   const dr = OVERVIEW.discrete_rubric;
   document.getElementById('discrete-rubric-box').innerHTML =
@@ -906,10 +906,10 @@ function answerJudgeCard(tone, title, answerText, pointTone, pointText, scoreHtm
   const { target, judge } = getActiveModelNames();
   return `<div class="cmp-side ${tone}">
     <div class="cmp-label">${title}</div>
-    <div class="ans-box"><b>🤖 考生 AI（<code>${escHtml(target)}</code>）的答卷：</b><br>${escHtml(answerText || '')}</div>
+    <div class="ans-box"><b>🤖 考生（被测 AI：<code>${escHtml(target)}</code>）的答卷：</b><br>${escHtml(answerText || '')}</div>
     <div><span class="ans-point ${pointTone}">${pointText}</span></div>
     <div class="verdict-divider">
-      <div class="verdict-tag">🧑‍⚖️ 裁判 AI（<code>${escHtml(judge)}</code>）批改打分</div>
+      <div class="verdict-tag">🧑‍⚖️ 阅卷老师（AI 裁判：<code>${escHtml(judge)}</code>）批改打分</div>
       <div class="cmp-score">${scoreHtml}</div>
       ${extraHtml ? `<div class="cmp-reason">${extraHtml}</div>` : ''}
     </div>
@@ -1012,12 +1012,12 @@ function renderStep3(d) {
     <div class="cmp-2" style="margin-bottom:12px;">
       <div class="cmp-side good">
         <div class="cmp-label">✅ 参赛回答 1：好回答</div>
-        <div class="ans-box"><b>🤖 考生 AI（<code>${escHtml(activeTarget)}</code>）的答卷：</b><br>${escHtml(p.good)}</div>
+        <div class="ans-box"><b>🤖 考生（被测 AI：<code>${escHtml(activeTarget)}</code>）的答卷：</b><br>${escHtml(p.good)}</div>
         <div><span class="ans-point good">👉 看点：三点写全，分别以“首先 / 其次 / 最后”开头</span></div>
       </div>
       <div class="cmp-side warn">
         <div class="cmp-label">⚠️ 参赛回答 2：差回答</div>
-        <div class="ans-box"><b>🤖 考生 AI（<code>${escHtml(activeTarget)}</code>）的答卷：</b><br>${escHtml(p.bad)}</div>
+        <div class="ans-box"><b>🤖 考生（被测 AI：<code>${escHtml(activeTarget)}</code>）的答卷：</b><br>${escHtml(p.bad)}</div>
         <div><span class="ans-point bad">👉 硬伤：只写了“首先 / 其次”两点，漏掉了“最后”</span></div>
       </div>
     </div>
@@ -1126,7 +1126,7 @@ function renderStep3(d) {
   document.getElementById('exp-7').innerHTML =
     expHead(7, '评分规则写清楚 vs 写含糊：3 个 AI 裁判会不会吵架？', 'Rubric 受控对照 · 多裁判一致性系数 Fleiss\' κ') +
     `<div class="exp-how"><b>怎么考：</b>请 3 位性格不同的 AI 裁判（<b>严格合规官</b> / <b>标准评审</b> / <b>用户视角</b>）一起批完 ${totalVoteItems} 道题。先拿其中最典型的 <b>${escHtml(demoDs.id)} 号题（考生一本正经瞎编了不存在的函数）</b>，看看两边发不同的评分规则会发生什么：</div>
-    <div class="q-banner"><b>📝 抽检考题（${escHtml(demoDs.id)}）：</b>${escHtml(demoDs.question)}<br><span style="color:#475569;"><b>💬 考生回答原文（漂亮但纯属瞎编）：</b>${escHtml(demoDs.answer)}</span></div>
+    <div class="q-banner"><b>📝 抽检考题（${escHtml(demoDs.id)}）：</b>${escHtml(demoDs.question)}<br><span style="color:#475569;"><b>🤖 考生（被测 AI：<code>${escHtml(activeTarget)}</code>）的答卷（漂亮但纯属瞎编）：</b>${escHtml(demoDs.answer)}</span></div>
     <div class="cmp-2">
       <div class="cmp-side good">
         <div class="cmp-label">✅ 左组：发给 3 位裁判“写清楚的死规矩”</div>
@@ -1186,7 +1186,7 @@ function renderFinalReportIfReady() {
     <div class="callout ${canShip ? 'good' : 'warn'}" style="margin-top:14px;">
       <b>📌 最终评测结论（直接对老板/研发汇报）：</b><br>
       1. <b>裁判可信度</b>：上岗前 12 道标准考卷测试中，AI 裁判与真人判分一致率 <b>Cohen's κ = ${cal.cohens_kappa}</b>（满分 1，≥0.6 合格），在 <b>${cal.objective_anchor.checked}</b> 道有客观标准答案的题上判对 <b>${cal.objective_anchor.judge_matched}/${cal.objective_anchor.checked}</b>，${cal.calibration_alarm ? '裁判未过门禁，须先修裁判再重跑！' : '说明裁判靠谱，本次评测结论有效。'}<br>
-      2. <b>被测模型短板归因</b>：共发现 <b>${failRecords.length}</b> 条失败 Badcase（集中在反幻觉、格式/JSON 纯净度与字数约束），均已由 80/20 前置代码硬断言或 3 维度一票否决精准定位。<br>
+      2. <b>考生（被测模型）短板归因</b>：共发现 <b>${failRecords.length}</b> 条失败错题（集中在反幻觉、格式/JSON 纯净度与字数约束），均已由 80/20 免费代码初筛（硬断言）或 3 维度一票否决精准定位。<br>
       3. <b>明确决策与下一步</b>：${canShip ? '达到上线门槛，建议小流量灰度，并每周抽样复测 Golden Set 防裁判漂移。' : '当前通过率未达 80% 上线红线（含多条故意构造的边界/幻觉负例），建议研发优先修复失败 Badcase 后重新跑回归，同时定期复测 Golden Set 防裁判漂移。'}
     </div>
     <h3 style="margin-top:18px;">待修复错题本（Badcase 研发整改清单：哪题错了 · 错在哪 · 怎么修）</h3>
