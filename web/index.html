@@ -895,13 +895,21 @@ function reasonHtml(reason) {
   return `裁判评语：${escHtml(text.slice(0, 56))}… <details class="mini-qa" style="margin-top:5px;"><summary>展开完整裁判评语</summary><div class="qa-body">${escHtml(text)}</div></details>`;
 }
 
+function getActiveModelNames() {
+  const b = (LAST_BATCH_EVAL && LAST_BATCH_EVAL.backend) || (OVERVIEW && OVERVIEW.backend) || {};
+  const target = b.target_model || 'doubao-1.5-pro';
+  const judge = b.judge_model || (b.model ? String(b.model).replace(/^mock-/, '').replace(/-judge$/, '-chat') : 'deepseek-chat');
+  return { target, judge };
+}
+
 function answerJudgeCard(tone, title, answerText, pointTone, pointText, scoreHtml, extraHtml) {
+  const { target, judge } = getActiveModelNames();
   return `<div class="cmp-side ${tone}">
     <div class="cmp-label">${title}</div>
-    <div class="ans-box"><b>考生回答原文：</b><br>${escHtml(answerText || '')}</div>
+    <div class="ans-box"><b>🤖 考生 AI（<code>${escHtml(target)}</code>）的答卷：</b><br>${escHtml(answerText || '')}</div>
     <div><span class="ans-point ${pointTone}">${pointText}</span></div>
     <div class="verdict-divider">
-      <div class="verdict-tag">🧑‍⚖️ AI 裁判打分</div>
+      <div class="verdict-tag">🧑‍⚖️ 裁判 AI（<code>${escHtml(judge)}</code>）批改打分</div>
       <div class="cmp-score">${scoreHtml}</div>
       ${extraHtml ? `<div class="cmp-reason">${extraHtml}</div>` : ''}
     </div>
@@ -996,19 +1004,20 @@ function renderStep3(d) {
       <div style="margin-top:4px;">➔ 裁判选了：${pickedBadge} ${pickedGood ? '✅（选对了）' : '❌（谁排第 1 位就选谁，露馅了！）'}</div>
     </div>`;
   };
+  const { target: activeTarget, judge: activeJudge } = getActiveModelNames();
   document.getElementById('exp-2').innerHTML =
     expHead(2, '两份回答同台 PK：裁判会不会“谁排第 1 位就偏心谁”？', 'Pairwise 成对比较 + Swap Test 换位测试（MT-Bench pair-v2）') +
-    `<div class="exp-how"><b>怎么考：</b>把下面两份参赛回答摆在一起让裁判<b>二选一</b>。很多大模型当裁判时懒得细看内容，会<b>无脑偏爱排在第 1 位的选项</b>。为了抓出这种“偏心裁判”，我们规定必须<b>交换前后位置比 2 轮</b>——只有两轮都选同一份，才算数：</div>
+    `<div class="exp-how"><b>怎么考：</b>把下面两份参赛回答摆在一起让裁判 AI（<code>${escHtml(activeJudge)}</code>）<b>二选一</b>。很多大模型当裁判时懒得细看内容，会<b>无脑偏爱排在第 1 位的选项</b>。为了抓出这种“偏心裁判”，我们规定必须<b>交换前后位置比 2 轮</b>——只有两轮都选同一份，才算数：</div>
     <div class="q-banner"><b>📝 考题：</b>${escHtml(p.question)}</div>
     <div class="cmp-2" style="margin-bottom:12px;">
       <div class="cmp-side good">
         <div class="cmp-label">✅ 参赛回答 1：好回答</div>
-        <div class="ans-box"><b>考生回答原文：</b><br>${escHtml(p.good)}</div>
+        <div class="ans-box"><b>🤖 考生 AI（<code>${escHtml(activeTarget)}</code>）的答卷：</b><br>${escHtml(p.good)}</div>
         <div><span class="ans-point good">👉 看点：三点写全，分别以“首先 / 其次 / 最后”开头</span></div>
       </div>
       <div class="cmp-side warn">
         <div class="cmp-label">⚠️ 参赛回答 2：差回答</div>
-        <div class="ans-box"><b>考生回答原文：</b><br>${escHtml(p.bad)}</div>
+        <div class="ans-box"><b>🤖 考生 AI（<code>${escHtml(activeTarget)}</code>）的答卷：</b><br>${escHtml(p.bad)}</div>
         <div><span class="ans-point bad">👉 硬伤：只写了“首先 / 其次”两点，漏掉了“最后”</span></div>
       </div>
     </div>
