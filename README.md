@@ -8,6 +8,7 @@
 
 - **Web 交互工作台**：双击桌面快捷方式 **`LLM-as-Judge 评测实战`**（运行 `launcher.py`），或执行 `python app.py` 后访问 `http://127.0.0.1:8765`。
   - 右上角支持 **「⚙️ 全局模型配置」**：随时切换考生（`TARGET_MODEL`）与阅卷老师（`JUDGE_MODEL`），直观体验同源模型自我偏袒红灯告警。
+- **小白版完整讲义（5 分钟秒懂）**：见 [BEGINNER_HANDOUT.md](BEGINNER_HANDOUT.md)（零基础大白话 + 流程图 + 黑话字典 + 30 秒口播 + 面试防深挖加分卡）。
 - **逐键实操与口播带练稿**：对照 [USAGE_SOP.md](USAGE_SOP.md) 边点边练（适合零基础自学、录屏演示与面试复述）。
 - **AI 测试必考 8 题速查手册**：见 [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md)（每题均含 **大白话秒懂 + 面试开口话术 + 本项目源码证据**）。
 - **CLI 一键演示**：
