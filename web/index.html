@@ -231,7 +231,7 @@
         <div class="flow-card">
           <div class="f-num">步骤 ③ · 批量评测中</div>
           <div class="f-title">稳执行（正式批卷）</div>
-          <div class="f-desc">裁判持证上岗后，正式批量批卷。用“位置对调（AB/BA）”“废话扣分”“红线一票否决”防偏心，并继续用 80/20 规则省钱。</div>
+          <div class="f-desc">裁判持证上岗后，正式批量批卷。用“前后换位比两轮（Swap Test）”“废话扣分”“红线一票否决”防偏心，并继续用 80/20 规则省钱。</div>
         </div>
         <div class="flow-card">
           <div class="f-num">步骤 ④ · 评测后</div>
@@ -249,7 +249,7 @@
           <tr><td><b>Cohen's κ（科恩卡帕系数）</b></td><td>衡量“AI 裁判”和“真人”判得像不像的指标（满分 1，≥0.6 合格）。</td><td>不到 0.6 说明裁判和人想法不一致，必须打回改提示词。</td></tr>
           <tr><td><b>80/20 代码初筛（硬断言）</b></td><td>80% 简单硬伤（字数、格式、JSON）先用免费代码查，只留 20% 语义题给 AI。</td><td>省钱又稳定，代码 0 成本且永远不会看走眼。</td></tr>
           <tr><td><b>防走神测谎题（R01 / R02）</b></td><td>故意复制两道一模一样的题藏在考卷里，看真人前后判得一不一致。</td><td>区分“人手滑标乱了”还是“AI 裁判判错了”。</td></tr>
-          <tr><td><b>Swap Test（AB/BA 位置对调）</b></td><td>两个回答 PK 时，把顺序换过来再比一次，两次结果一致才算真赢。</td><td>防止 AI 裁判犯“偏爱第一个选项（位置偏置）”的毛病。</td></tr>
+          <tr><td><b>Swap Test（前后换位测试）</b></td><td>两份回答 PK 时，第 1 轮甲在前乙在后，第 2 轮乙在前甲在后换位再比一次，两轮都选同一份才算真赢。</td><td>防止 AI 裁判犯“无脑偏爱排第 1 个（位置偏置）”的毛病。</td></tr>
         </tbody>
       </table>
 
@@ -476,8 +476,8 @@
       <details class="iv-qa">
         <summary><span class="iv-tag">必考 5 · 三大偏心病</span>AI 当裁判最容易犯哪 3 种“偏心病”（偏置）？工程上分别怎么治？</summary>
         <div class="iv-block iv-plain">💡 <b>大白话秒懂：</b>① 护自家兄弟（自我偏袒）→ 换别家模型来评；② 无脑选排第 1 个的（位置偏置）→ 前后换位比两次；③ 觉得字多就厉害（长度偏置）→ 规则写明废话倒扣分。</div>
-        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“主要防三大偏置：① <b>自我偏袒（Self-Enhancement Bias）</b>：不让同源模型自己评自己，改用异构模型互评（如 DeepSeek 评豆包），且每次调用新开无历史空白会话；② <b>位置偏置（Position Bias）</b>：两两 PK 时强制做 <b>AB/BA 换位重跑（Swap Test）</b>，两次都赢才算赢，前后改口一律判平局作废；③ <b>长度偏置（Verbosity Bias）</b>：在 1/3/5 量表里明确把‘冗长客套注水’定为 3 分扣分项，并用同义‘短干货 vs 长废话’样本做回归验证。”</div>
-        <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b><code>src/config.py</code> 的 <code>check_self_enhancement_risk()</code> 自动识别同家族模型告警；<code>src/stage2_evaluate.py</code> 实现了 <code>AB/BA</code> 双向归一化校验与短干货（5 分）vs 长注水（3 分）实验（步骤 ③ 实验 2、实验 4）。</div>
+        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“主要防三大偏置：① <b>自我偏袒（Self-Enhancement Bias）</b>：不让同源模型自己评自己，改用异构模型互评（如 DeepSeek 评豆包），且每次调用新开无历史空白会话；② <b>位置偏置（Position Bias）</b>：大模型做二选一时爱无脑选排第一的，我的做法是<b>把两份回答交换前后顺序比两轮（专业叫位置对调测试 Swap Test）</b>——第 1 轮甲在前、乙在后，第 2 轮乙在前、甲在后，只有两轮都选同一份才算真赢，只要一换顺序就改口，直接判平局作废；③ <b>长度偏置（Verbosity Bias）</b>：在 1/3/5 量表里明确把‘冗长客套注水’定为 3 分扣分项，并用同义‘短干货 vs 长废话’样本做回归验证。”</div>
+        <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b><code>src/config.py</code> 的 <code>check_self_enhancement_risk()</code> 自动识别同家族模型告警；<code>src/stage2_evaluate.py</code> 实现了前后换位两轮重跑校验与短干货（5 分）vs 长注水（3 分）实验（步骤 ③ 实验 2、实验 4）。</div>
       </details>
 
       <details class="iv-qa">
