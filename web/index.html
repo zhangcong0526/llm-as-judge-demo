@@ -462,7 +462,7 @@
       <details class="iv-qa">
         <summary><span class="iv-tag">必考 3 · 规则与防瞎编</span>评分细则（Rubric）怎么写才稳？怎么在代码层防止 AI“先拍脑袋给分、再硬编理由”？</summary>
         <div class="iv-block iv-plain">💡 <b>大白话秒懂：</b>不能写“回答要专业清晰”这种空话，要写“漏一点给 3 分、编造事实给 1 分”；并且规定 JSON 必须先把评语写出来才能写分数，顺序反了代码直接拒收！</div>
-        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“做好两件事：第一，<b>去掉主观形容词，改用 1/3/5 三档离散行为锚定</b>——砍掉纠结的 2 分和 4 分，每一档写死可观察的扣分证据；第二，因为大模型是按字往后生成的，如果先输出分数，后面的理由就会变成‘给分数硬找借口’。所以我在代码解析 JSON 时校验<b>原始字段顺序</b>，强制 <code>reason</code> 必须排在 <code>score</code> 前面，顺序反了直接打回重试。”</div>
+        <div class="iv-block iv-speak">🎤 <b>面试怎么答：</b>“主要做好两件事。第一，<b>把含糊的形容词全砍掉</b>，别写‘准确、专业’这种空话，直接定死 <b>1、3、5 三个档位</b>，砍掉让人纠结的 2 分和 4 分，每一档都写清楚具体错哪就扣分。第二，我用上了 <b>CoT（思维链）先理后分</b> 的思路——因为大模型是一个字一个字往后生成的，如果先吐分数，后面的理由就变成‘给分数硬找借口’了。所以我不仅在提示词里要求先写分析再打分，还在代码解析 JSON 时直接校验字段的真实顺序：强制 <code>reason</code> 必须排在 <code>score</code> 前面，顺序反了直接打回重试，逼着它先走完推理再给分。”</div>
         <div class="iv-block iv-code">🔗 <b>本项目源码证据：</b><code>src/config.py</code> 中 <code>extract_json_with_order()</code> 用 <code>object_pairs_hook</code> 捕获真实键顺序，若 <code>reason</code> 排在 <code>score</code> 后面直接抛异常（<code>tests/test_pipeline.py</code> 第 68 行有专门反向单测）；步骤 ③ 实验 7 实测清晰规则多裁判一致率 <code>0.864</code>，形容词含糊规则暴跌至 <code>-0.27</code>。</div>
       </details>
 
